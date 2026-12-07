@@ -19,7 +19,11 @@ if (isProd && !process.env.SESSION_SECRET) {
 // ── Middleware ──────────────────────────────────────────────
 app.set("trust proxy", isProd ? 1 : 0);
 app.use(cors({
-  origin: [process.env.CLIENT_URL || "http://localhost:5173", "http://localhost:5174"],
+  origin: [
+    process.env.CLIENT_URL || "http://localhost:5173",
+    "http://localhost:5174",
+    "https://flixstream-zeta.vercel.app",
+  ],
   credentials: true,
 }));
 app.use(express.json({ limit: "10mb" }));

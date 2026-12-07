@@ -64,7 +64,9 @@ Switching to live payments only requires replacing the keys in
 
 ### Optional frontend env
 
-- `VITE_API_URL` — backend base URL (defaults to `http://localhost:5000/api`)
+- `API_PROXY_TARGET` — local Vite proxy target (defaults to
+  `http://localhost:5000`). `VITE_API_URL` can override the API base in
+  development; production always uses the same-origin `/api` proxy.
 
 ## Deployment
 
@@ -78,10 +80,10 @@ Deploy the backend and frontend as separate services:
    `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` if payments are enabled.
 2. **Vercel (frontend):** Import the same repository and set the project root
    directory to `frontend`. `frontend/vercel.json` configures `npm run build`,
-   publishes `dist`, and supports client-side routes. Add `VITE_API_URL` in
-   Vercel's project environment variables, set to the Render API URL with `/api`
-   (for example, `https://your-api.onrender.com/api`), then deploy.
+   publishes `dist`, proxies `/api` and `/uploads` to Render, and supports
+   client-side routes. No `VITE_API_URL` is needed in Vercel; the same-origin
+   proxy keeps session cookies first-party.
 
-Redeploy the frontend after changing `VITE_API_URL`; update Render's `CLIENT_URL`
-to the final Vercel production origin. The production API uses secure,
-cross-site session cookies for the separate hosting domains.
+Redeploy both services after changing deployment configuration. Render's
+`CLIENT_URL` should be the final Vercel production origin for direct API access;
+the frontend uses the same-origin proxy for auth sessions.

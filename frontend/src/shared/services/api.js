@@ -5,8 +5,9 @@
 //  from the client — the backend session is the source of truth.
 // ═══════════════════════════════════════════════════════════
 
-const BASE = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
-export const API_ORIGIN = BASE.replace(/\/api\/?$/, "");
+const configuredBase = (import.meta.env.PROD ? "/api" : import.meta.env.VITE_API_URL || "/api").replace(/\/+$/, "");
+const BASE = /\/api$/i.test(configuredBase) ? configuredBase : `${configuredBase}/api`;
+export const API_ORIGIN = BASE.replace(/\/api$/i, "");
 
 const req = async (method, path, body) => {
   const opts = { method, credentials: "include", headers: { "Content-Type": "application/json" } };
