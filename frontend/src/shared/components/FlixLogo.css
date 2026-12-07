@@ -1,0 +1,97 @@
+/* ══════════════════════════════════════════
+   FlixStream Premium Logo
+══════════════════════════════════════════ */
+.flix-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  flex-shrink: 0;
+  transition: transform 0.25s cubic-bezier(.25,.8,.25,1), filter 0.25s;
+}
+.flix-logo:hover {
+  transform: scale(1.04);
+  filter: drop-shadow(0 0 12px rgba(229,9,20,0.4));
+}
+
+/* ── Icon ── */
+.flix-logo__icon  { display: flex; align-items: center; flex-shrink: 0; }
+.flix-logo__svg   {
+  display: block;
+  filter: drop-shadow(0 4px 12px rgba(229,9,20,0.45));
+  transition: filter 0.25s;
+}
+.flix-logo:hover .flix-logo__svg {
+  filter: drop-shadow(0 6px 20px rgba(229,9,20,0.7));
+}
+
+/* ── Wordmark ── */
+.flix-logo__wordmark {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+  gap: 3px;
+}
+.flix-logo__name {
+  font-weight: 900;
+  letter-spacing: -1.5px;
+  line-height: 1;
+  font-family: 'Inter', sans-serif;
+}
+.flix-logo__flix {
+  color: #ffffff;
+}
+.flix-logo__stream {
+  color: #e50914;
+  text-shadow: 0 0 24px rgba(229,9,20,0.7);
+}
+.flix-logo__tagline {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: rgba(255,255,255,0.35);
+  text-transform: uppercase;
+}
+.flix-logo__tagline-dot {
+  font-size: 5px;
+  color: rgba(229,9,20,0.6);
+}
+
+/* ── Sizes ── */
+.flix-logo--sm .flix-logo__svg  { width: 30px; height: 30px; }
+.flix-logo--sm .flix-logo__name { font-size: 17px; letter-spacing: -0.8px; }
+.flix-logo--sm .flix-logo__tagline { display: none; }
+.flix-logo--sm { gap: 8px; }
+
+.flix-logo--md .flix-logo__svg  { width: 38px; height: 38px; }
+.flix-logo--md .flix-logo__name { font-size: 23px; }
+.flix-logo--md .flix-logo__tagline { font-size: 7px; }
+
+.flix-logo--lg .flix-logo__svg  { width: 54px; height: 54px; }
+.flix-logo--lg .flix-logo__name { font-size: 34px; letter-spacing: -2px; }
+.flix-logo--lg .flix-logo__tagline { font-size: 8px; letter-spacing: 2.5px; }
+.flix-logo--lg { gap: 14px; }
+
+.flix-logo--xl .flix-logo__svg  { width: 76px; height: 76px; }
+.flix-logo--xl .flix-logo__name { font-size: 52px; letter-spacing: -3px; }
+.flix-logo--xl .flix-logo__tagline { font-size: 10px; letter-spacing: 4px; }
+.flix-logo--xl { gap: 18px; }
+
+/* ── Variants ── */
+.flix-logo--icon { gap: 0; }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  /* Logo is the home link — give it a full-height tap target. */
+  a.flix-logo { min-height: 44px; }
+}
+@media (max-width: 480px) {
+  .flix-logo--md .flix-logo__svg  { width: 32px; height: 32px; }
+  .flix-logo--md .flix-logo__name { font-size: 19px; }
+  .flix-logo--md .flix-logo__tagline { display: none; }
+  .flix-logo--lg .flix-logo__svg  { width: 44px; height: 44px; }
+  .flix-logo--lg .flix-logo__name { font-size: 28px; }
+}

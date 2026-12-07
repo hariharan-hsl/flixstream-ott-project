@@ -1,0 +1,177 @@
+/* ══════════════════════════════════════════════════════
+   ProvidersSection — Streaming Platform Logos
+══════════════════════════════════════════════════════ */
+.providers {
+  margin-bottom: 52px;
+  overflow: hidden;
+}
+
+/* ── Header ── */
+.providers__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  margin-bottom: 20px;
+}
+.providers__title-wrap {
+  display: flex; align-items: center; gap: 12px;
+}
+.providers__accent {
+  width: 4px; height: 24px;
+  background: linear-gradient(to bottom, #e50914, #f5a623);
+  border-radius: 2px; flex-shrink: 0;
+}
+.providers__title {
+  font-size: 20px; font-weight: 800;
+  color: #fff; letter-spacing: -0.3px;
+}
+.providers__sep   { color: var(--text-muted); font-size: 14px; }
+.providers__count {
+  font-size: 12px; font-weight: 700;
+  color: var(--text-muted);
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  padding: 3px 10px; border-radius: 50px;
+}
+
+.providers__arrows { display: flex; gap: 8px; }
+.providers__arrow-btn {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  color: var(--text-secondary);
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s; cursor: pointer;
+}
+.providers__arrow-btn svg { width: 15px; height: 15px; }
+.providers__arrow-btn:hover {
+  background: var(--accent); border-color: var(--accent); color: #fff;
+  box-shadow: 0 4px 16px var(--accent-glow);
+}
+
+/* ── Infinite scroll viewport ── */
+.providers__viewport {
+  position: relative; overflow: hidden;
+  margin-bottom: 0;
+}
+.providers__track {
+  display: flex; gap: 16px;
+  padding: 10px 0 16px;
+  width: max-content;
+  will-change: transform;
+}
+
+/* edge fades */
+.providers__fade {
+  position: absolute; top: 0; bottom: 0; z-index: 10;
+  width: 100px; pointer-events: none;
+}
+.providers__fade--l {
+  left: 0;
+  background: linear-gradient(to right, var(--bg-primary) 0%, transparent 100%);
+}
+.providers__fade--r {
+  right: 0;
+  background: linear-gradient(to left, var(--bg-primary) 0%, transparent 100%);
+}
+
+/* ── Static scrollable row (mobile / narrow) ── */
+.providers__static-wrap {
+  display: none;
+  overflow-x: auto; scrollbar-width: none;
+  padding: 0 20px 10px;
+}
+.providers__static-wrap::-webkit-scrollbar { display: none; }
+.providers__static-row {
+  display: flex; gap: 12px; width: max-content;
+}
+
+/* ══════════════════════════════════════════
+   Provider Card
+══════════════════════════════════════════ */
+.pcard {
+  flex-shrink: 0;
+  display: flex; flex-direction: column; align-items: center;
+  gap: 8px; background: transparent; border: none;
+  cursor: pointer; padding: 0;
+  transition: transform 0.3s cubic-bezier(.25,.8,.25,1);
+  width: 152px;
+}
+.pcard:hover { transform: translateY(-8px) scale(1.04); }
+.pcard--active { transform: translateY(-8px) scale(1.04); }
+
+.pcard__inner {
+  position: relative;
+  width: 152px; height: 80px;
+  border-radius: 16px;
+  background: var(--p-bg, #111);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+  border: 1.5px solid rgba(255,255,255,0.07);
+  box-shadow: 0 6px 24px rgba(0,0,0,0.5);
+  transition: border-color 0.3s, box-shadow 0.3s;
+  padding: 10px 14px;
+}
+.pcard:hover .pcard__inner,
+.pcard--active .pcard__inner {
+  border-color: color-mix(in srgb, var(--p-accent, #fff) 50%, transparent);
+  box-shadow:
+    0 14px 40px rgba(0,0,0,0.65),
+    0 0 0 1.5px color-mix(in srgb, var(--p-accent, #fff) 40%, transparent),
+    inset 0 1px 0 rgba(255,255,255,0.1);
+}
+
+/* ── SVG logo inside card ── */
+.pcard__svg-logo {
+  width: 100%; height: 44px;
+  object-fit: contain;
+}
+
+/* ── Glow on hover ── */
+.pcard__glow {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at 50% 100%,
+    color-mix(in srgb, var(--p-accent, #fff) 20%, transparent) 0%,
+    transparent 70%);
+  opacity: 0; transition: opacity 0.3s;
+  border-radius: 16px;
+}
+.pcard:hover .pcard__glow,
+.pcard--active .pcard__glow { opacity: 1; }
+
+/* ── Name label ── */
+.pcard__name {
+  font-size: 11px; font-weight: 700;
+  color: var(--text-secondary);
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+.pcard:hover .pcard__name,
+.pcard--active .pcard__name {
+  color: #fff;
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .providers__header { padding: 0 16px; }
+  .providers__arrows { display: none; }
+  .providers__viewport { display: none; }
+  .providers__static-wrap {
+    display: block;
+    padding: 0 16px 14px;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
+            mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
+  }
+  .providers__static-row { scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+  .pcard { width: 128px; scroll-snap-align: start; }
+  .pcard__inner { width: 128px; height: 68px; }
+  .pcard__name { font-size: 12px; }
+}
+@media (max-width: 480px) {
+  .pcard { width: 108px; }
+  .pcard__inner { width: 108px; height: 58px; border-radius: 12px; padding: 8px 10px; }
+  .pcard__svg-logo { height: 36px; }
+  .pcard__name { font-size: 12px; white-space: normal; text-align: center; line-height: 1.3; }
+}

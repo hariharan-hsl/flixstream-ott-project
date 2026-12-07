@@ -1,0 +1,43 @@
+# Dependencies
+**/node_modules/
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Build output
+**/dist/
+**/dist-ssr/
+**/build/
+**/coverage/
+
+# Backend uploads (keep uploaded files out of Git)
+server/uploads/
+
+# Tool and deployment state
+.vite/
+.playwright-mcp/
+.vercel/
+.render/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local editor and OS files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

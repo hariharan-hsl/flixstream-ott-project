@@ -1,0 +1,177 @@
+.inf-slider {
+  margin-bottom: 52px;
+  overflow: hidden;
+}
+
+/* Skeleton inside inf card */
+.inf-card__skeleton {
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, var(--bg-card) 0%, var(--bg-hover) 40%, var(--bg-card) 80%);
+  background-size: 300% 100%;
+  animation: skeletonSlide 1.6s ease infinite;
+  border-radius: var(--radius);
+}
+@keyframes skeletonSlide {
+  0%   { background-position: 100% 0 }
+  100% { background-position: -100% 0 }
+}
+.inf-card__poster {
+  opacity: 0;
+  transition: opacity 0.5s ease, transform 0.4s ease;
+}
+.inf-card__poster--loaded { opacity: 1; }
+.inf-card--hovered .inf-card__poster { transform: scale(1.06); }
+
+.inf-card__fallback {
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 48px; font-weight: 900;
+  color: rgba(255,255,255,0.15);
+}
+
+.inf-slider__header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 28px;
+  margin-bottom: 20px;
+}
+.inf-slider__accent {
+  width: 4px; height: 24px;
+  background: linear-gradient(to bottom, var(--accent), var(--accent2));
+  border-radius: 2px;
+}
+.inf-slider__title {
+  font-size: 20px; font-weight: 800;
+  color: #fff; letter-spacing: -0.3px;
+}
+.inf-slider__badge {
+  font-size: 9px; font-weight: 800; letter-spacing: 1px;
+  color: var(--accent2);
+  border: 1px solid rgba(245,166,35,0.3);
+  padding: 2px 7px; border-radius: 4px;
+  background: rgba(245,166,35,0.08);
+}
+
+.inf-slider__viewport {
+  position: relative;
+  overflow: hidden;
+  cursor: default;
+}
+
+.inf-slider__track {
+  display: flex;
+  gap: 16px;
+  width: max-content;
+  padding: 10px 0 16px;
+  will-change: transform;
+}
+
+/* Fade edges */
+.inf-slider__fade {
+  position: absolute; top: 0; bottom: 0; z-index: 10;
+  width: 80px; pointer-events: none;
+}
+.inf-slider__fade--l {
+  left: 0;
+  background: linear-gradient(to right, var(--bg-primary), transparent);
+}
+.inf-slider__fade--r {
+  right: 0;
+  background: linear-gradient(to left, var(--bg-primary), transparent);
+}
+
+/* Infinite Card */
+.inf-card {
+  flex-shrink: 0;
+  width: 180px;
+  display: block;
+  transition: transform 0.3s ease;
+}
+.inf-card--hovered { transform: translateY(-8px) scale(1.04); z-index: 5; }
+
+.inf-card__poster-wrap {
+  position: relative;
+  width: 180px; height: 270px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--bg-card);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+  transition: box-shadow 0.3s;
+  margin-bottom: 10px;
+}
+.inf-card--hovered .inf-card__poster-wrap {
+  box-shadow: 0 16px 40px rgba(0,0,0,0.75), 0 0 0 1px rgba(229,9,20,0.4);
+}
+
+.inf-card__poster {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+.inf-card--hovered .inf-card__poster { transform: scale(1.06); }
+
+.inf-card__overlay {
+  position: absolute; inset: 0;
+  background: rgba(0,0,0,0.6);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity 0.3s;
+}
+.inf-card--hovered .inf-card__overlay { opacity: 1; }
+
+.inf-card__play {
+  width: 54px; height: 54px; border-radius: 50%;
+  background: rgba(229,9,20,0.9); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  border: 2px solid rgba(255,255,255,0.3);
+}
+.inf-card__play svg { width: 22px; height: 22px; margin-left: 2px; }
+
+.inf-card__type {
+  position: absolute; top: 8px; left: 8px;
+  font-size: 9px; font-weight: 800; letter-spacing: 0.5px;
+  text-transform: uppercase; padding: 3px 7px; border-radius: 4px;
+}
+.inf-card__type--movie { background: rgba(229,9,20,0.85); color: #fff; }
+.inf-card__type--tv    { background: rgba(26,110,245,0.85); color: #fff; }
+
+.inf-card__rating {
+  position: absolute; top: 8px; right: 8px;
+  font-size: 11px; font-weight: 800;
+  background: rgba(0,0,0,0.65); backdrop-filter: blur(4px);
+  padding: 3px 6px; border-radius: 5px;
+}
+
+.inf-card__info { padding: 0 2px; }
+.inf-card__title {
+  display: block; font-size: 13px; font-weight: 700; color: #fff;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  margin-bottom: 3px;
+}
+.inf-card__year { font-size: 11px; color: var(--text-muted); }
+
+/* ── Mobile polish ───────────────────────────────────────────────
+   On phones the strip is a native horizontally swipeable row instead
+   of a JS-transformed marquee (see InfiniteSlider.jsx). */
+@media (max-width: 768px) {
+  .inf-slider__header { padding: 0 16px; }
+  .inf-slider__viewport {
+    overflow-x: auto; overflow-y: hidden;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .inf-slider__viewport::-webkit-scrollbar { display: none; }
+  .inf-slider__track { transform: none !important; will-change: auto; }
+  .inf-card { scroll-snap-align: start; }
+  .inf-slider__fade--l { display: none; }
+  .inf-slider__fade--r { width: 40px; }
+  .inf-slider__badge { font-size: 11px; }
+  .inf-card__type { font-size: 10px; }
+  .inf-card__title { white-space: normal; font-size: 14px; }
+  .inf-card__year { font-size: 12px; }
+}
+@media (max-width: 480px) {
+  .inf-card, .inf-card__poster-wrap { width: 158px; }
+  .inf-card__poster-wrap { height: 237px; }
+}

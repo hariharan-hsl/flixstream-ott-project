@@ -1,0 +1,12 @@
+.app {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-primary);
+}
+.app__main { flex: 1; }
+
+/* Room for the mobile bottom tab bar */
+@media (max-width: 768px) {
+  .app__main { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+}

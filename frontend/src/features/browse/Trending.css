@@ -1,0 +1,97 @@
+/* Tabs */
+.trending__tabs {
+  display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none;
+  padding: 0 28px 32px; flex-wrap: nowrap;
+}
+.trending__tabs::-webkit-scrollbar { display: none; }
+.trending__tab {
+  flex-shrink: 0; font-size: 13px; font-weight: 700;
+  padding: 10px 20px; border-radius: 50px;
+  background: var(--bg-card); color: var(--text-secondary);
+  border: 1px solid var(--border); transition: all 0.2s;
+  display: flex; align-items: center; gap: 7px;
+}
+.trending__tab:hover { color: #fff; background: var(--bg-hover); }
+.trending__tab.active {
+  background: rgba(245,166,35,0.15); color: var(--accent2);
+  border-color: rgba(245,166,35,0.4);
+  box-shadow: 0 4px 16px rgba(245,166,35,0.15);
+}
+
+/* Podium */
+.trending__podium {
+  display: flex; align-items: flex-end; justify-content: center;
+  gap: 16px; padding: 0 28px 48px; max-width: 700px; margin: 0 auto;
+}
+.trending__podium-card {
+  flex: 1; max-width: 200px;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  cursor: pointer; transition: transform 0.3s;
+  position: relative;
+}
+.trending__podium-card:hover { transform: translateY(-8px); }
+
+.trending__podium-medal { font-size: 28px; }
+.trending__podium-poster {
+  position: relative;
+  width: 100%;
+  height: var(--height, 280px);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+}
+.trending__podium-poster img {
+  width: 100%; height: 100%; object-fit: cover;
+  transition: transform 0.4s;
+}
+.trending__podium-card:hover .trending__podium-poster img { transform: scale(1.06); }
+.trending__podium-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 50%);
+  display: flex; align-items: flex-end; padding: 12px;
+}
+.trending__podium-rating { font-size: 15px; font-weight: 800; }
+
+.trending__podium-info {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  text-align: center;
+}
+.trending__podium-rank {
+  font-size: 11px; font-weight: 800; color: var(--accent2);
+  letter-spacing: 1px; text-transform: uppercase;
+}
+.trending__podium-title {
+  font-size: 13px; font-weight: 700; color: #fff; line-height: 1.3;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.trending__podium-year { font-size: 11px; color: var(--text-muted); }
+
+/* Rank bar at bottom */
+.trending__podium-bar {
+  width: 100%; height: 4px; border-radius: 2px;
+  background: linear-gradient(to right, var(--accent), var(--accent2));
+  opacity: 0.6;
+}
+
+/* Rest rank numbers */
+.trending__rank-num {
+  position: absolute; top: 10px; left: 10px; z-index: 20;
+  font-size: 11px; font-weight: 800; color: var(--accent2);
+  background: rgba(0,0,0,0.75); backdrop-filter: blur(4px);
+  padding: 2px 7px; border-radius: 5px;
+  border: 1px solid rgba(245,166,35,0.3);
+}
+
+@media (max-width: 600px) {
+  .trending__podium { gap: 10px; padding: 0 16px 36px; }
+  .trending__tabs { padding: 0 16px 24px; -webkit-overflow-scrolling: touch; }
+  .trending__podium-medal { font-size: 20px; }
+  .trending__podium-title { font-size: 12px; }
+  .trending__podium-rating { font-size: 12px; }
+  .trending__podium-rank, .trending__podium-year, .trending__rank-num { font-size: 12px; }
+  .trending__tab { min-height: 44px; }
+  .trending__tabs {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
+            mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
+  }
+}

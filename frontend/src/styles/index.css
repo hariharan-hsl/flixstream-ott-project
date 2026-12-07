@@ -1,0 +1,108 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg-primary: #060608;
+  --bg-secondary: #0e0e14;
+  --bg-card: #161620;
+  --bg-hover: #1e1e2a;
+  --accent: #e50914;
+  --accent-hover: #ff1a24;
+  --accent-glow: rgba(229,9,20,0.35);
+  --accent2: #f5a623;
+  --blue: #1a6ef5;
+  --blue-glow: rgba(26,110,245,0.3);
+  --text-primary: #ffffff;
+  --text-secondary: #9898b0;
+  --text-muted: #55556a;
+  --border: #1f1f2e;
+  --border-light: #2a2a3c;
+  --green: #21d07a;
+  --yellow: #d2a30e;
+  --red-rating: #e54040;
+  --radius: 10px;
+  --radius-lg: 16px;
+
+  /* Responsive system tokens — breakpoints: 480px (small phone),
+     768px (tablet / mobile nav), 1024px (desktop). */
+  --touch-min: 44px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+}
+
+/* NOTE: do NOT put overflow-x:clip/hidden on html or body — it breaks
+   position:sticky descendants in Chromium. Horizontal overflow is
+   prevented by the layouts themselves (verified at 360–1280px). */
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;
+}
+
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+a { text-decoration: none; color: inherit; }
+button { cursor: pointer; border: none; outline: none; font-family: inherit; }
+img { display: block; max-width: 100%; }
+video, svg { max-width: 100%; }
+
+/* Remove the 300ms tap delay on touch devices without disabling pinch zoom. */
+a, button, input, select, textarea, [role="button"], label { touch-action: manipulation; }
+
+/* Visible keyboard focus — `button { outline: none }` above must be overridden. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Skip link — keyboard users can jump past the top bar / bottom tabs. */
+.skip-link {
+  position: fixed; top: -100px; left: 12px; z-index: 2000;
+  min-height: var(--touch-min); display: inline-flex; align-items: center;
+  padding: 0 18px; background: var(--accent); color: #fff;
+  border-radius: 8px; font-size: 14px; font-weight: 700;
+}
+.skip-link:focus { top: calc(8px + var(--safe-top)); }
+
+/* Utility: screen-reader-only text (keeps icon-only controls labelled). */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* Long user-provided strings must never push a layout wider than the viewport. */
+p, h1, h2, h3, h4, span, td, th { overflow-wrap: anywhere; }
+
+/* ── Mobile (≤768px): 16px inputs stop iOS auto-zoom on focus ── */
+@media (max-width: 768px) {
+  input, select, textarea { font-size: 16px; }
+}
+
+/* Respect the OS reduced-motion setting across every animated component.
+   Carousels also pause their auto-advance via JS (see HeroBanner). */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
