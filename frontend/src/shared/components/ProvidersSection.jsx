@@ -167,6 +167,16 @@ const PROVIDERS = [
   { id:16, name:"Eros Now",     bg:"#1a0a00",  accentColor:"#ff6600",  Logo: ErosNowLogo },
 ];
 
+export const ProviderBrandMarks = ({ names = ["Netflix", "Prime Video", "Disney+", "Apple TV+", "HBO Max"] }) => (
+  <div className="page__hero-logos" aria-label={`Streaming platforms: ${names.join(", ")}`}>
+    {PROVIDERS.filter(provider => names.includes(provider.name)).map(provider => (
+      <span className="page__hero-logo" key={provider.id} title={provider.name}>
+        <provider.Logo />
+      </span>
+    ))}
+  </div>
+);
+
 const ALL = [...PROVIDERS, ...PROVIDERS, ...PROVIDERS];
 
 /* ══════════════════════════════════════════════════════

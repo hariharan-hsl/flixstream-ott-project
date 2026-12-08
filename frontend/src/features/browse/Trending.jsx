@@ -3,6 +3,7 @@ import { movies as staticMovies } from "../../shared/data/movies";
 import { useCatalog } from "../../shared/services/useCatalog";
 import MovieCard from "../../shared/components/MovieCard";
 import InfiniteSlider from "../../shared/components/InfiniteSlider";
+import PageHero from "../../shared/components/PageHero";
 import "./PageLayout.css";
 import "./Trending.css";
 
@@ -36,12 +37,10 @@ const Trending = () => {
 
   return (
     <div className="page">
-      <div className="page__hero" style={{ background: "linear-gradient(135deg, rgba(245,166,35,0.08) 0%, transparent 60%)" }}>
-        <div className="page__hero-content">
+      <PageHero image={topThree[0]?.backdrop} accent="#f5a623">
           <h1 className="page__title">🔥 Trending Now</h1>
           <p className="page__subtitle">What everyone is watching right now</p>
-        </div>
-      </div>
+      </PageHero>
 
       {/* Tabs */}
       <div className="trending__tabs">

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { movies as staticMovies } from "../../shared/data/movies";
 import { useCatalog } from "../../shared/services/useCatalog";
 import MovieCard from "../../shared/components/MovieCard";
+import PageHero from "../../shared/components/PageHero";
 import "./PageLayout.css";
 import "./TopRated.css";
 
@@ -18,12 +19,10 @@ const TopRated = () => {
 
   return (
     <div className="page">
-      <div className="page__hero" style={{ background: "linear-gradient(135deg, rgba(33,208,122,0.08) 0%, transparent 60%)" }}>
-        <div className="page__hero-content">
+      <PageHero image={list[0]?.backdrop || list[0]?.poster} accent="#21d07a">
           <h1 className="page__title">⭐ Top Rated</h1>
           <p className="page__subtitle">The highest rated titles across all platforms</p>
-        </div>
-      </div>
+      </PageHero>
 
       {/* Filter Tabs */}
       <div className="toprated__filter">

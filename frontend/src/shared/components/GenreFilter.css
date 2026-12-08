@@ -86,3 +86,18 @@
 @media (max-width: 420px) {
   .gfilter__btn { min-height: 44px; padding: 0 12px; font-size: 13px; }
 }
+
+/* Keep desktop genre chips fully visible by wrapping instead of clipping the row. */
+@media (min-width: 769px) {
+  .gfilter {
+    overflow: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .gfilter__track {
+    width: auto;
+    flex-wrap: wrap;
+  }
+  .gfilter__arrow { display: none; }
+}
+

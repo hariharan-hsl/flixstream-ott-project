@@ -4,7 +4,7 @@ import { useCatalog } from "../../shared/services/useCatalog";
 import MovieCard from "../../shared/components/MovieCard";
 import GenreFilter from "../../shared/components/GenreFilter";
 import ActiveFilters from "../../shared/components/ActiveFilters";
-import FlixLogo from "../../shared/components/FlixLogo";
+import PageHero from "../../shared/components/PageHero";
 import "./PageLayout.css";
 
 const Movies = () => {
@@ -17,6 +17,7 @@ const Movies = () => {
 
   const catalog = useCatalog(staticMovies);
   const movies = catalog.length ? catalog : staticMovies;
+  const heroMovie = movies.find(m => m.type === "movie" && m.backdrop);
 
   const filtered = useMemo(() => {
     return movies
@@ -35,28 +36,23 @@ const Movies = () => {
 
   return (
     <div className="page">
-      <div className="page__hero">
-        <div className="page__hero-content">
+      <PageHero image={heroMovie?.backdrop}>
           <h1 className="page__title">🎬 Movies</h1>
           <p className="page__subtitle">{filtered.length} titles · filtered from {movies.filter(m=>m.type==="movie").length} movies</p>
-        </div>
-      </div>
+      </PageHero>
 
       <div className="page__controls">
-        <div className="page__search-row">
-          <FlixLogo size="md" className="page__browse-logo" />
-          <label className="page__search-bar">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
-            </svg>
-            <input
-              type="search" aria-label="Search movies" placeholder="Search movies..."
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-            />
+        <label className="page__search-bar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+          </svg>
+          <input
+            type="search" aria-label="Search movies" placeholder="Search movies..."
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+          />
             {search && <button type="button" onClick={() => setSearch("")} className="page__search-clear" aria-label="Clear search">✕</button>}
-          </label>
-        </div>
+        </label>
 
         {/* Genre Pills */}
         <GenreFilter genres={genres} activeGenre={activeGenre} onSelect={setActiveGenre} />

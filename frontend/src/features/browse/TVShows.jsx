@@ -4,6 +4,7 @@ import { useCatalog } from "../../shared/services/useCatalog";
 import MovieCard from "../../shared/components/MovieCard";
 import GenreFilter from "../../shared/components/GenreFilter";
 import ActiveFilters from "../../shared/components/ActiveFilters";
+import PageHero from "../../shared/components/PageHero";
 import "./PageLayout.css";
 
 const TVShows = () => {
@@ -15,6 +16,7 @@ const TVShows = () => {
 
   const catalog = useCatalog(staticMovies);
   const movies = catalog.length ? catalog : staticMovies;
+  const heroShow = movies.find(m => m.type === "tv" && m.backdrop);
 
   const filtered = useMemo(() => {
     return movies
@@ -34,12 +36,10 @@ const TVShows = () => {
 
   return (
     <div className="page">
-      <div className="page__hero" style={{ background: "linear-gradient(135deg, rgba(26,110,245,0.08) 0%, transparent 60%)" }}>
-        <div className="page__hero-content">
+      <PageHero image={heroShow?.backdrop} accent="#1a6ef5">
           <h1 className="page__title">📺 TV Shows</h1>
           <p className="page__subtitle">{filtered.length} series · filtered from {movies.filter(m=>m.type==="tv").length} shows</p>
-        </div>
-      </div>
+      </PageHero>
 
       <div className="page__controls">
         <div className="page__search-bar">
