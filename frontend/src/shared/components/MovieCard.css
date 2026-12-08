@@ -235,11 +235,9 @@
   .mcard__title { font-size: 12px; }
 }
 
-/* Touch devices never hover — show the play affordance permanently
-   (but drop the hover-only cast/genre text to keep posters clean). */
+/* Touch devices have no hover state; keep the poster free of hover controls. */
 @media (hover: none) {
-  .mcard__overlay { opacity: 1; justify-content: center; }
-  .mcard__overlay-top, .mcard__overlay-bottom { display: none; }
+  .mcard__overlay { display: none; }
 }
 @media (max-width: 768px) {
   .mcard__type { font-size: 10px; }
