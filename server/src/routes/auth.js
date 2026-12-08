@@ -5,6 +5,14 @@ const { requireAuth, establishSession, destroySession } = require("../middleware
 const { isValidEmail } = require("../utils/validate");
 
 const MIN_PASSWORD = 8;
+const DEFAULT_AVATAR = "avatar-neutral";
+const ALLOWED_AVATARS = new Set([
+  DEFAULT_AVATAR,
+  "avatar-girl-maya",
+  "avatar-girl-luna",
+  "avatar-boy-aarav",
+  "avatar-boy-kai",
+]);
 
 function sessionUser(req) {
   // req.currentUser is a Mongoose doc loaded without the password field.
@@ -17,7 +25,7 @@ function sessionUser(req) {
 // activated only after Razorpay verification (routes/payments.js).
 router.post("/register", async (req, res) => {
   try {
-    const { name, email, phone, password, confirmPassword } = req.body || {};
+    const { name, email, phone, password, confirmPassword, avatar } = req.body || {};
     if (!name || !String(name).trim()) return res.status(400).json({ error: "Full name is required." });
     if (!email || !isValidEmail(email)) return res.status(400).json({ error: "A valid email is required." });
     if (!password || String(password).length < MIN_PASSWORD) {
@@ -25,6 +33,9 @@ router.post("/register", async (req, res) => {
     }
     if (confirmPassword !== undefined && confirmPassword !== password) {
       return res.status(400).json({ error: "Passwords do not match." });
+    }
+    if (avatar !== undefined && !ALLOWED_AVATARS.has(avatar)) {
+      return res.status(400).json({ error: "Choose a valid profile avatar." });
     }
     const cleanEmail = String(email).trim().toLowerCase();
     const exists = await User.findOne({ email: cleanEmail });
@@ -37,6 +48,7 @@ router.post("/register", async (req, res) => {
       password: String(password),
       role: "user",
       plan: "basic",
+      avatar: avatar || DEFAULT_AVATAR,
       subscriptionStatus: "none",
     });
 

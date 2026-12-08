@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../shared/context/AuthContext";
 import FlixLogo from "../../shared/components/FlixLogo";
+import ProfileAvatar from "../../shared/components/ProfileAvatar";
+import { AVATAR_OPTIONS, DEFAULT_AVATAR } from "../../shared/components/profileAvatars";
 import "./Auth.css";
 
 const SignUp = () => {
@@ -10,7 +12,7 @@ const SignUp = () => {
 
   const [step,     setStep]     = useState(1); // 1=form 3=success (plan selection removed)
   const [form,     setForm]     = useState({
-    name: "", email: "", phone: "", password: "", confirm: "", terms: false,
+    name: "", email: "", phone: "", password: "", confirm: "", terms: false, avatar: DEFAULT_AVATAR,
   });
   const [errors,   setErrors]   = useState({});
   const [showPwd,  setShowPwd]  = useState(false);
@@ -64,7 +66,7 @@ const SignUp = () => {
     setApiErr("");
     const result = await signUp({
       name: form.name, email: form.email, phone: form.phone,
-      password: form.password, confirm: form.confirm,
+      password: form.password, confirm: form.confirm, avatar: form.avatar,
     });
     setLoading(false);
     if (result.ok) setStep(3);
@@ -83,6 +85,7 @@ const SignUp = () => {
         <div className="auth-container">
           <FlixLogo size="lg" linkTo="/" className="auth-logo-wrap" />
           <div className="auth-card auth-card--success">
+            <ProfileAvatar value={form.avatar} name={form.name} className="auth-success-avatar" />
             <div className="auth-success-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                 <polyline points="20 6 9 17 4 12"/>
@@ -177,6 +180,25 @@ const SignUp = () => {
                   </div>
                   {errors.name && <span className="auth-error-msg">{errors.name}</span>}
                 </div>
+
+                <fieldset className="auth-avatar-field">
+                  <legend className="auth-label">Choose your avatar</legend>
+                  <div className="auth-avatar-grid">
+                    {AVATAR_OPTIONS.map(avatar => (
+                      <button
+                        key={avatar.id}
+                        type="button"
+                        className={`auth-avatar-choice ${form.avatar === avatar.id ? "auth-avatar-choice--selected" : ""}`}
+                        aria-pressed={form.avatar === avatar.id}
+                        aria-label={`Choose ${avatar.label} avatar`}
+                        onClick={() => setForm(current => ({ ...current, avatar: avatar.id }))}
+                      >
+                        <ProfileAvatar value={avatar.id} name={avatar.label} animated />
+                        <span>{avatar.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
 
                 {/* Email */}
                 <div className={`auth-field ${errors.email ? "auth-field--error" : ""}`}>

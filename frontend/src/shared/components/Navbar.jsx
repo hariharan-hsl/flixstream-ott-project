@@ -4,6 +4,7 @@ import { movies as staticMovies } from "../data/movies";
 import { useCatalog } from "../services/useCatalog";
 import { useAuth } from "../context/AuthContext";
 import FlixLogo from "./FlixLogo";
+import ProfileAvatar from "./ProfileAvatar";
 import "./Navbar.css";
 
 const PLAN_COLORS = { basic: "#f5a623", standard: "#1a6ef5", premium: "#21d07a", admin: "#e50914" };
@@ -218,7 +219,7 @@ const Navbar = () => {
             <div className="navbar__user" ref={userRef}>
               <button className="navbar__avatar-btn" onClick={() => setUserMenuOpen(!userMenuOpen)}>
                 <div className="navbar__avatar">
-                  <span>{user.avatar || user.name?.charAt(0)}</span>
+                  <ProfileAvatar value={user.avatar} name={user.name} animated />
                 </div>
                 <div className="navbar__user-info">
                   <span className="navbar__user-name">{user.name}</span>
@@ -237,7 +238,7 @@ const Navbar = () => {
                 <div className="navbar__user-menu">
                   <div className="navbar__user-menu-header">
                     <div className="navbar__user-menu-avatar">
-                      <span>{user.avatar}</span>
+                      <ProfileAvatar value={user.avatar} name={user.name} animated />
                     </div>
                     <div>
                       <p className="navbar__user-menu-name">{user.name}</p>

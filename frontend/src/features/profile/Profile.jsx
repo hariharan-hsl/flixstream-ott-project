@@ -4,6 +4,7 @@ import toast from "react-hot-toast";
 import { useAuth } from "../../shared/context/AuthContext";
 import api from "../../shared/services/api";
 import FlixLogo from "../../shared/components/FlixLogo";
+import ProfileAvatar from "../../shared/components/ProfileAvatar";
 import "./Profile.css";
 
 const PLAN_INFO = {
@@ -111,7 +112,7 @@ const Profile = () => {
           {/* Avatar */}
           <div className="profile-sidebar__user">
             <div className="profile-sidebar__avatar">
-              <span>{user.avatar || user.name?.charAt(0)}</span>
+              <ProfileAvatar value={user.avatar} name={user.name} animated />
             </div>
             <div className="profile-sidebar__info">
               <h2 className="profile-sidebar__name">{user.name}</h2>

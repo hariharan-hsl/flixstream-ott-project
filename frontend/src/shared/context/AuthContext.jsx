@@ -23,7 +23,7 @@ export const normalizeUser = (u) => {
     phone: u.phone || "",
     plan: u.plan || "basic",
     role: u.role || "user",
-    avatar: u.avatar && u.avatar.length <= 3 ? u.avatar : initialsOf(name),
+    avatar: u.avatar || initialsOf(name),
     joinedAt: u.joinedAt || u.createdAt || "",
   };
 };
@@ -69,7 +69,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   /* ─── signUp ─────────────────────────────────────────── */
-  const signUp = async ({ name, email, phone, password, confirm, plan }) => {
+  const signUp = async ({ name, email, phone, password, confirm, plan, avatar }) => {
     try {
       const data = await api.register({
         name: name.trim(),
@@ -77,6 +77,7 @@ export const AuthProvider = ({ children }) => {
         phone: (phone || "").trim(),
         password,
         confirmPassword: confirm || password,
+        avatar,
         // `plan` is a display preference only — the backend creates a
         // Basic account; paid plans activate after Razorpay verification.
         plan,

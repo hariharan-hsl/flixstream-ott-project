@@ -3,6 +3,7 @@ import AdminLayout from "./AdminLayout";
 import { useToast } from "./useToast";
 import ConfirmModal from "./ConfirmModal";
 import api from "../../shared/services/api";
+import ProfileAvatar from "../../shared/components/ProfileAvatar";
 
 const PLAN_COLOR = { premium:"#21d07a", standard:"#1a6ef5", basic:"#f5a623" };
 
@@ -279,7 +280,7 @@ const AdminUsers = () => {
           ) : filtered.map(u => (
             <div key={u._id} className={`adm-user-card ${u.isBlocked ? "adm-user-card--blocked" : ""}`}>
               <div className="adm-user-card__head">
-                <div className="adm-user-card__avatar">{u.name?.charAt(0)}</div>
+                <div className="adm-user-card__avatar"><ProfileAvatar value={u.avatar} name={u.name} animated /></div>
                 <div className="adm-user-card__id">
                   <strong>{u.name}</strong>
                   <span>{u.email}</span>

@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../shared/context/AuthContext";
 import FlixLogo from "../../shared/components/FlixLogo";
+import ProfileAvatar from "../../shared/components/ProfileAvatar";
 import "./Admin.css";
 
 const NAV_ITEMS = [
@@ -75,7 +76,7 @@ const AdminLayout = ({ children }) => {
 
         {/* Admin Info */}
         <div className="adm-sidebar__user">
-          <div className="adm-sidebar__avatar">{user?.avatar || "A"}</div>
+          <div className="adm-sidebar__avatar"><ProfileAvatar value={user?.avatar} name={user?.name} animated /></div>
           {sidebarOpen && (
             <div className="adm-sidebar__user-info">
               <span className="adm-sidebar__user-name">{user?.name || "Admin"}</span>
@@ -131,7 +132,7 @@ const AdminLayout = ({ children }) => {
           <div className="adm-topbar__right">
             <span className="adm-topbar__live">● LIVE</span>
             <div className="adm-topbar__user">
-              <div className="adm-topbar__avatar">{user?.avatar || "A"}</div>
+              <div className="adm-topbar__avatar"><ProfileAvatar value={user?.avatar} name={user?.name} animated /></div>
               <span className="adm-topbar__name">{user?.name}</span>
             </div>
           </div>

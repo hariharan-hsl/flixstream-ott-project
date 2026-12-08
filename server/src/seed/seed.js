@@ -140,6 +140,7 @@ async function seedAdmin() {
     admin.isBlocked = false;
     if (password) admin.password = password;
   }
+  if (!admin.avatar) admin.avatar = "avatar-admin";
   await admin.save(); // pre-save hook hashes the password
   console.log(`Admin account ready: ${email}`);
 }
