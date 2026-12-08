@@ -684,3 +684,64 @@
   .adm-topbar__live, .adm-movie-card__year, .adm-movie-card__rating,
   .adm-nav-item__label, .adm-user-card__meta { font-size: 12px; }
 }
+
+@media (max-width: 480px) {
+  .adm-content { padding: 12px; }
+  .adm-card { padding: 16px; border-radius: 12px; }
+  .adm-filter-row { align-items: stretch; }
+  .adm-search { flex-basis: 100%; }
+  .adm-filter-row select { min-width: 0; }
+  .adm-stats-grid { gap: 12px; }
+  .adm-stat-card { padding: 16px; }
+  .adm-stat-card__value { font-size: clamp(24px, 8vw, 30px); }
+  .adm-modal-backdrop { padding: 12px; }
+  .adm-modal { max-height: calc(100dvh - 24px - var(--safe-top) - var(--safe-bottom)); overflow-y: auto; overscroll-behavior: contain; }
+  .adm-modal__footer { flex-wrap: wrap; }
+  .adm-modal__footer > .adm-btn { flex: 1 1 120px; justify-content: center; }
+}
+@media (max-width: 360px) {
+  .adm-topbar { padding-left: 10px; padding-right: 10px; }
+  .adm-content { padding: 10px; }
+  .adm-card { padding: 14px; }
+  .adm-user-card__actions { flex-wrap: wrap; }
+}
+
+/* Mobile payment transactions use readable cards instead of compressed table columns. */
+.adm-payment-cards { display: none; }
+@media (max-width: 768px) {
+  .adm-payments-table-wrap { display: none; }
+  .adm-payment-cards { display: grid; gap: 12px; }
+  .adm-payment-card {
+    min-width: 0; padding: 14px; border: 1px solid var(--adm-border);
+    border-radius: 12px; background: var(--adm-surface);
+  }
+  .adm-payment-card__head, .adm-payment-card__amount-row {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  }
+  .adm-payment-card__user { display: grid; gap: 3px; min-width: 0; }
+  .adm-payment-card__user strong { color: var(--adm-text); font-size: 14px; overflow-wrap: anywhere; }
+  .adm-payment-card__user > span { color: var(--adm-text2); font-size: 12px; overflow-wrap: anywhere; }
+  .adm-payment-card__head .adm-badge { flex: 0 0 auto; max-width: 45%; white-space: normal; text-align: center; }
+  .adm-payment-card__amount-row { align-items: center; margin-top: 12px; }
+  .adm-payment-card__amount-row > strong { font-size: 18px; }
+  .adm-payment-card__transaction {
+    display: grid; gap: 5px; min-width: 0; margin-top: 12px; padding: 10px;
+    border-radius: 8px; background: rgba(255,255,255,0.035);
+  }
+  .adm-payment-card__transaction > span, .adm-payment-card__details > div > span {
+    color: var(--adm-text3); font-size: 10px; font-weight: 700;
+    letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .adm-payment-card__transaction code { color: var(--adm-text2); font-size: 12px; overflow-wrap: anywhere; white-space: normal; }
+  .adm-payment-card__details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+  .adm-payment-card__details > div { display: grid; gap: 4px; min-width: 0; }
+  .adm-payment-card__details strong { color: var(--adm-text); font-size: 12px; overflow-wrap: anywhere; text-transform: capitalize; }
+  .adm-payment-card__date { grid-column: 1 / -1; }
+  .adm-payment-cards__empty { padding: 24px 14px; border: 1px solid var(--adm-border); border-radius: 12px; color: var(--adm-text2); text-align: center; }
+  .adm-payment-card--loading { min-height: 190px; background: linear-gradient(100deg, var(--adm-surface) 35%, var(--adm-hover) 50%, var(--adm-surface) 65%); background-size: 200% 100%; animation: adm-payment-shimmer 1.4s linear infinite; }
+}
+@keyframes adm-payment-shimmer { to { background-position-x: -200%; } }
+@media (max-width: 360px) {
+  .adm-payment-card { padding: 12px; }
+  .adm-payment-card__details { gap: 10px 8px; }
+}

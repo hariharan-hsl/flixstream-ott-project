@@ -60,6 +60,13 @@ const Navbar = () => {
     return () => window.removeEventListener("scroll", fn);
   }, []);
 
+  /* Keep the page behind the mobile navigation from scrolling. */
+  useEffect(() => {
+    if (!menuOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previousOverflow; };
+  }, [menuOpen]);
   /* Close mobile search/menu on navigation */
   useEffect(() => {
     setSearchOpen(false); setSearchQuery(""); setSearchResults([]); setMenuOpen(false);
@@ -289,7 +296,7 @@ const Navbar = () => {
 
           {/* Hamburger */}
           <button className={`navbar__hamburger ${menuOpen ? "open" : ""}`}
-            onClick={() => setMenuOpen(!menuOpen)} aria-label="Menu">
+            onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} aria-controls="navbar-mobile-menu">
             <span/><span/><span/>
           </button>
         </div>
@@ -297,7 +304,7 @@ const Navbar = () => {
 
       {/* Mobile menu */}
       {menuOpen && (
-        <div className="navbar__mobile-menu">
+        <div className="navbar__mobile-menu" id="navbar-mobile-menu">
           {navLinks.map(link => (
             <Link key={link.path} to={link.path}
               className={`navbar__mobile-link ${location.pathname === link.path ? "active" : ""}`}

@@ -246,7 +246,7 @@
   background: rgba(229,9,20,0.1); border: 1px solid rgba(229,9,20,0.2);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
   .navbar__inner { gap: 16px; padding: 0 16px; }
   .navbar__links  { display: none; }
   .navbar__hamburger { display: flex; min-width: 44px; min-height: 44px; align-items: center; justify-content: center; }
@@ -324,4 +324,17 @@
   .bottomnav__item svg { width: 22px; height: 22px; }
   .bottomnav__item--active { color: #ffffff; }
   .bottomnav__item--active svg { color: var(--accent); }
+}
+
+/* Mobile drawer behavior; preserves the existing bottom tab navigation. */
+@media (max-width: 768px) {
+  .navbar__hamburger { display: flex; align-items: center; justify-content: center; width: 44px; min-width: 44px; height: 44px; border-radius: 8px; }
+  .navbar__hamburger:hover { background: rgba(255,255,255,0.06); }
+  .navbar__mobile-menu { position: absolute; top: 100%; left: 0; right: 0; max-height: calc(100dvh - 76px - var(--safe-top)); padding-bottom: calc(20px + var(--safe-bottom)); border-bottom: 1px solid rgba(229,9,20,0.15); box-shadow: 0 20px 32px rgba(0,0,0,0.5); }
+  body:has(.navbar__mobile-menu)::before { content: ""; position: fixed; inset: 0; z-index: 999; background: rgba(0,0,0,0.58); }
+}
+@media (max-width: 360px) {
+  .navbar__inner { gap: 6px; padding-left: 10px; padding-right: 10px; }
+  .navbar__right { gap: 4px; }
+  .navbar__right { min-width: 0; }
 }

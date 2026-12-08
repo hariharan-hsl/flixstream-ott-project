@@ -29,6 +29,13 @@ const AdminLayout = ({ children }) => {
     if (!user) navigate("/signin", { replace: true });
   }, [user, loading]);
 
+  /* Lock background scrolling while the mobile drawer is open. */
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previousOverflow; };
+  }, [mobileOpen]);
   if (loading) {
     return (
       <div style={{ display: "grid", placeItems: "center", minHeight: "100vh", color: "rgba(255,255,255,0.5)", fontSize: 14, background: "#0a0a0f" }}>
@@ -111,7 +118,7 @@ const AdminLayout = ({ children }) => {
       <div className="adm-main">
         {/* Top Bar */}
         <header className="adm-topbar">
-          <button className="adm-topbar__menu" onClick={() => setMobileOpen(true)} aria-label="Open menu">
+          <button className="adm-topbar__menu" onClick={() => setMobileOpen(true)} aria-label="Open admin menu" aria-expanded={mobileOpen}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <line x1="3" y1="6" x2="21" y2="6"/>
               <line x1="3" y1="12" x2="21" y2="12"/>

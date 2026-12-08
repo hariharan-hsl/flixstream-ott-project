@@ -291,4 +291,10 @@
   .page__empty button { min-height: 44px; }
   .list-card__type, .list-card__genres span { font-size: 12px; }
   .list-card__meta span { font-size: 12px; }
+  /* List view remains one full-width card per row on narrow screens. */
+  .page__grid.page__grid--list { grid-template-columns: minmax(0, 1fr); }
+  .page__grid--list .list-card { min-width: 0; }
+  .page__grid--list .list-card__top { min-width: 0; }
+  .page__grid--list .list-card__title { min-width: 0; overflow-wrap: break-word; word-break: normal; }
+  .page__grid--list .list-card__rating { white-space: nowrap; }
 }

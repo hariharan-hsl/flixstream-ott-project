@@ -362,3 +362,15 @@
   .pay-method { min-height: 44px; }
   .pay-title { font-size: 17px; }
 }
+
+@media (max-width: 540px) {
+  .pay-backdrop { padding-top: var(--safe-top); }
+  .pay-modal { max-height: calc(100dvh - var(--safe-top)); padding-bottom: var(--safe-bottom); overscroll-behavior: contain; }
+  .pay-method { min-width: 0; }
+  .pay-method__logo { max-width: 100%; object-fit: contain; }
+  .pay-cta, .pay-close { min-height: 44px; }
+}
+@media (max-width: 360px) {
+  .pay-methods { gap: 4px; padding-left: 12px; padding-right: 12px; }
+  .pay-header, .pay-plan-summary, .pay-breakdown, .pay-methods-label, .pay-secure, .pay-cta-wrap { padding-left: 12px; padding-right: 12px; }
+}

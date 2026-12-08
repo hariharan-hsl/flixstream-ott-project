@@ -100,7 +100,7 @@ const AdminPayments = () => {
 
       {/* Table */}
       <div className="adm-card">
-        <div className="adm-table-wrap">
+        <div className="adm-table-wrap adm-payments-table-wrap">
           <table className="adm-table">
             <thead>
               <tr>
@@ -163,8 +163,47 @@ const AdminPayments = () => {
           </table>
         </div>
       </div>
-
+        <div className="adm-payment-cards" aria-label="Payment transactions">
+          {loading ? (
+            Array(3).fill(0).map((_, i) => <div className="adm-payment-card adm-payment-card--loading" key={i} />)
+          ) : filtered.length === 0 ? (
+            <div className="adm-payment-cards__empty">No payments found</div>
+          ) : filtered.map(p => (
+            <article className="adm-payment-card" key={p._id}>
+              <div className="adm-payment-card__head">
+                <div className="adm-payment-card__user">
+                  <strong>{p.userName}</strong>
+                  <span>{p.userEmail}</span>
+                </div>
+                <span className={`adm-badge adm-badge--${p.plan}`}>{p.plan}</span>
+              </div>
+              <div className="adm-payment-card__amount-row">
+                <strong style={{ color: PLAN_COLOR[p.plan] || "#21d07a" }}>{fmtMoney(p.amount)}</strong>
+                <span className={`adm-badge adm-badge--${p.status}`}>{p.status}</span>
+              </div>
+              <div className="adm-payment-card__transaction">
+                <span>Transaction ID</span>
+                <code>{p.transactionId}</code>
+              </div>
+              <div className="adm-payment-card__details">
+                <div>
+                  <span>Method</span>
+                  <strong>{METHOD_ICONS[p.method] || "💳"} {p.method}</strong>
+                </div>
+                <div>
+                  <span>Billing cycle</span>
+                  <strong>{p.billingCycle}</strong>
+                </div>
+                <div className="adm-payment-card__date">
+                  <span>Date</span>
+                  <strong>{fmtDate(p.createdAt)}</strong>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
       {/* Demo notice */}
+
       <div style={{ background:"rgba(245,166,35,0.08)", border:"1px solid rgba(245,166,35,0.3)", borderRadius:12, padding:"14px 18px", marginTop:16, display:"flex", alignItems:"center", gap:12 }}>
         <span style={{ fontSize:20 }}>⚠️</span>
         <div>
