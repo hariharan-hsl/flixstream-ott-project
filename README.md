@@ -1,89 +1,311 @@
-# CineHD
+﻿# FlixStream
 
-Full-stack movie and TV streaming application.
+A full-stack OTT catalog and subscription management app. Browse movies and TV shows, explore titles by genre and platform, manage an account, and use a role-protected admin area to manage the catalog, subscriptions, payments, and settings.
+
+> The product is a catalog and subscription experience. Movie playback is not implemented in this repository.
+
+## Contents
+
+- [Features](#features)
+- [Technology](#technology)
+- [Screens and image assets](#screens-and-image-assets)
+- [Project structure](#project-structure)
+- [Run locally](#run-locally)
+- [Environment variables](#environment-variables)
+- [Development workflow](#development-workflow)
+- [Application routes](#application-routes)
+- [API overview](#api-overview)
+- [Authentication and payments](#authentication-and-payments)
+- [Deployment](#deployment)
+- [Troubleshooting](#troubleshooting)
+
+## Features
+
+### Viewer experience
+
+- Home page with featured content and curated movie and TV rows.
+- Browse movies and TV shows with search, genre and platform filters, year filtering, sorting, and grid/list views.
+- Trending and top-rated title pages.
+- Individual movie and show detail pages.
+- Responsive layouts for mobile and desktop.
+
+### Account and subscriptions
+
+- Sign up, sign in, sign out, and forgot-password flow.
+- Profile page with account, subscription, and payment history information.
+- Update profile details and change password.
+- Basic, Standard, and Premium subscription plans, with monthly and annual billing options.
+- Razorpay checkout with server-created orders and server-side payment verification.
+
+### Admin area
+
+- Dashboard with MongoDB-backed user, movie, subscription, and revenue statistics.
+- Animated revenue and subscription charts with 6- and 12-month ranges.
+- Create, edit, and delete movies and categories; upload poster and banner images.
+- Manage users, subscriptions, payments, and site settings.
+- Admin-only pages and API operations protected by the server session.
+
+## Technology
+
+| Area | Stack |
+| --- | --- |
+| Frontend | React 19, Vite 8, React Router 7 |
+| Charts and notifications | Recharts, React Hot Toast |
+| Backend | Node.js, Express 4 |
+| Database and sessions | MongoDB, Mongoose 8, express-session, connect-mongo |
+| Payments and uploads | Razorpay, Multer |
+| Hosting configuration | Vercel (frontend), Render (API) |
+
+## Screenshots and image assets
+
+Screenshots below were captured from the running app at a 1440 × 1000 desktop viewport.
+
+### Home
+
+![FlixStream home page](docs/images/home.png)
+
+### Movie browsing
+
+![Movie browsing page with genre and platform filters](docs/images/movies.png)
+
+### Subscription pricing
+
+![Subscription pricing page](docs/images/pricing.png)
+
+Image locations in the application:
+
+- `frontend/src/shared/assets/` — bundled frontend artwork and payment/provider logos.
+- `frontend/public/` — static public icons and favicon.
+- `uploads/` — movie poster and banner images uploaded by an administrator at runtime. The server exposes these at `/uploads`.
 
 ## Project structure
 
 ```text
 .
-├── frontend/               # React + Vite application
-│   ├── public/             # Public static assets
-│   ├── src/                # App, features, shared components and styles
-│   ├── package.json        # Frontend dependencies and scripts
+├── frontend/
+│   ├── public/                  # Public icons and static files
+│   ├── src/
+│   │   ├── app/                 # App bootstrap, route table, app-level styles
+│   │   ├── features/
+│   │   │   ├── admin/           # Admin dashboard, catalog, user, payment, settings screens
+│   │   │   ├── auth/            # Sign in, sign up, forgot password
+│   │   │   ├── browse/          # Home, movies, TV, trending, top-rated
+│   │   │   ├── catalog/         # Movie and show detail page
+│   │   │   ├── payments/        # Plans and checkout modal
+│   │   │   └── profile/         # User profile and account management
+│   │   ├── shared/
+│   │   │   ├── assets/          # Artwork and provider/payment logos
+│   │   │   ├── components/      # Navbar, movie cards/rows, filters, hero components
+│   │   │   ├── context/         # Shared authentication context
+│   │   │   ├── data/            # Local catalog fallback and catalog metadata
+│   │   │   └── services/        # API client and catalog hook
+│   │   └── styles/              # Global styles
+│   ├── .env.example
+│   ├── package.json
+│   ├── vercel.json
 │   └── vite.config.js
-└── server/                 # Express + MongoDB backend API
-    ├── server.js           # Backend entrypoint
-    ├── src/                # App, config, middleware, models and routes
-    ├── scripts/            # Backend utilities
-    └── package.json        # Backend dependencies and scripts
+├── server/
+│   ├── scripts/                 # Supporting scripts
+│   ├── src/
+│   │   ├── config/              # MongoDB and plan configuration
+│   │   ├── middleware/          # Session authentication and authorization
+│   │   ├── models/               # Mongoose models
+│   │   ├── routes/               # REST API route modules
+│   │   ├── seed/                 # Catalog, plans, categories, admin seed
+│   │   ├── services/             # Razorpay integration
+│   │   └── app.js                # Express app, middleware, routes, health/stats
+│   ├── .env.example
+│   ├── package.json
+│   └── server.js                 # Connects to MongoDB and starts the API
+├── render.yaml                   # Render API service configuration
+├── start-all.bat                 # Windows convenience launcher
+└── README.md
 ```
 
-## Development
+### Frontend component map
 
-Run `cd frontend && npm install && npm run dev` for the frontend and
-`cd server && npm install && npm run dev` for the backend API. The project
-keeps its existing `server/` folder name. Or double-click `start-all.bat`.
+- `src/app/App.jsx` owns the browser routes, shared navigation/footer, and protected-route wrappers.
+- `src/shared/context/AuthContext.jsx` loads the current session and exposes sign-in/sign-out actions.
+- `src/shared/services/api.js` centralizes credentialed API requests and image uploads.
+- `src/shared/services/useCatalog.js` loads catalog data for browse pages.
+- `src/shared/components/` contains reusable site chrome and catalog UI, including `Navbar`, `MovieCard`, `MovieRow`, `GenreFilter`, and `HeroBanner`.
+- `src/features/` keeps page-level UI and styles grouped by product area.
 
-### Backend setup (one time)
+## Run locally
 
-1. Copy `server/.env.example` to `server/.env` and fill in:
-   - `MONGODB_URI` — MongoDB Atlas connection string (include the database name, e.g. `/flixstream`)
-   - `SESSION_SECRET` — long random string (`node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`)
-   - `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` — from Razorpay Dashboard → Settings → API Keys (Test Mode first). The secret stays on the server only.
-   - `ADMIN_NAME` / `ADMIN_EMAIL` / `ADMIN_PASSWORD` — used only by the seed script
-2. Install + seed:
+### Requirements
 
-   ```text
-   cd server
-   npm install
-   npm run seed
+- Node.js 20 or newer and npm.
+- A MongoDB database reachable from the development machine.
+- Razorpay test keys if you want to exercise checkout. The rest of the app can be explored without live payment credentials.
+
+There is no root `package.json`. Install dependencies and run the frontend and backend from their own folders.
+
+### 1. Configure the backend
+
+In PowerShell:
+
+```powershell
+Copy-Item server/.env.example server/.env
+```
+
+Edit `server/.env` and provide at least `MONGODB_URI` and a long, random `SESSION_SECRET`. Set the admin seed values (`ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`) before creating the initial admin account. Add Razorpay test credentials to test checkout.
+
+### 2. Install, seed, and start the API
+
+Open a terminal at the repository root:
+
+```powershell
+cd server
+npm ci
+npm run seed
+npm run dev
+```
+
+The API starts at `http://localhost:5000`. The seed command creates or updates the catalog categories, plans, movie data, and admin account. It reads `ADMIN_*` values from `server/.env`; public signup cannot create an admin account.
+
+### 3. Configure and start the frontend
+
+Open a second terminal at the repository root:
+
+
+```powershell
+cd frontend
+npm ci
+Copy-Item .env.example .env
+npm run dev
+```
+
+Open the Vite URL printed in the terminal, usually `http://localhost:5173`. The Vite development proxy forwards `/api` and `/uploads` to `http://localhost:5000` by default. Change `API_PROXY_TARGET` in `frontend/.env` if the API runs elsewhere.
+
+On Windows, `start-all.bat` is also provided as a convenience launcher. Starting the services in separate terminals makes their logs easier to read.
+
+## Environment variables
+
+### Backend (`server/.env`)
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `MONGODB_URI` | Yes | MongoDB connection string and database name. |
+| `SESSION_SECRET` | Yes in production | Signs the server-side session cookie. Use a long random secret. |
+| `PORT` | No | API port; defaults to `5000`. |
+| `CLIENT_URL` | Recommended | Frontend origin allowed by CORS; use the deployed frontend origin in production. |
+| `NODE_ENV` | No | Set to `production` when deployed to enable secure cookie settings. |
+| `RAZORPAY_KEY_ID` | For checkout | Razorpay key ID. Use a test key during development. |
+| `RAZORPAY_KEY_SECRET` | For checkout | Server-only Razorpay secret. Never expose it to frontend code. |
+| `ADMIN_NAME` | For seeding | Name for the admin created by `npm run seed`. |
+| `ADMIN_EMAIL` | For seeding | Email for the seeded admin account. |
+| `ADMIN_PASSWORD` | For seeding | Password for the seeded admin account. Choose a strong password. |
+
+### Frontend (`frontend/.env`)
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `API_PROXY_TARGET` | No | Vite dev proxy target; defaults to `http://localhost:5000`. |
+| `VITE_API_URL` | Usually no | Optional API base override for local development. Production uses the same-origin `/api` proxy. |
+
+Use the checked-in `.env.example` files as templates. Keep real `.env` files and credentials out of version control.
+
+## Development workflow
+
+1. Start MongoDB access and the API (`cd server; npm run dev`).
+2. Start Vite in a second terminal (`cd frontend; npm run dev`).
+3. Open the app and use the browser routes below. Check `/api/health` to confirm the API is reachable.
+4. Make UI changes inside the matching `frontend/src/features/<area>/` folder. Put reusable UI in `frontend/src/shared/components/` and API calls in `frontend/src/shared/services/api.js`.
+5. Make API changes in the relevant `server/src/routes/` module; keep persistence in `models/` and shared configuration in `config/`.
+6. For catalog changes, update the seed data or use the admin screens, depending on whether the change is initial/demo data or runtime content.
+7. Before shipping frontend changes, run the build and lint commands from `frontend/`:
+
+   ```powershell
+   npm run build
+   npm run lint
    ```
 
-   The seed upserts categories, the Basic/Standard/Premium plans, the
-   movie catalog, and the admin account. Public registration can never
-   create an admin.
+The frontend package does not define a test script. The server package currently provides `start`, `dev`, and `seed` scripts.
 
-### Authentication
+## Application routes
 
-Server-side sessions only (express-session + MongoDB store, httpOnly
-cookie). No JWT tokens are issued. Admin routes require a real admin
-session on the backend — client-supplied roles are ignored.
+| Route | Access | Description |
+| --- | --- | --- |
+| `/` | Public | Home and featured catalog rows |
+| `/movies` | Public | Movie catalog and filters |
+| `/tv` | Public | TV catalog and filters |
+| `/trending` | Public | Trending titles |
+| `/top-rated` | Public | Highest-rated titles |
+| `/movie/:id` | Public | Movie or show detail |
+| `/signin` | Public | Sign in |
+| `/signup` | Public | Create an account |
+| `/forgot-password` | Public | Password recovery flow |
+| `/pricing` | Public | Subscription plans and checkout |
+| `/profile` | Signed in | Profile, plan, security, and payment history |
+| `/admin` | Admin | Dashboard and analytics |
+| `/admin/movies` | Admin | Manage catalog entries |
+| `/admin/movies/add` | Admin | Add a movie or show |
+| `/admin/categories` | Admin | Manage catalog categories |
+| `/admin/users` | Admin | Manage user accounts |
+| `/admin/subscriptions` | Admin | Manage subscription plans |
+| `/admin/payments` | Admin | Review payment records |
+| `/admin/settings` | Admin | Manage application settings |
 
-### Payments (Razorpay)
+## API overview
 
-Flow: user picks a plan → backend creates a Razorpay order at the
-server-side price → Razorpay Checkout (UPI / GPay / PhonePe / cards /
-net banking) → backend verifies the payment signature → only then is
-the subscription activated and stored in MongoDB. Failed/cancelled
-attempts are recorded too.
+All API routes are under `/api`. The frontend sends session cookies with requests.
 
-Test Mode: use Razorpay's test credentials and methods such as
-UPI `success@razorpay` or test card `4111 1111 1111 1111`.
-Switching to live payments only requires replacing the keys in
-`server/.env` with live (`rzp_live_...`) credentials — no code changes.
+| Prefix or endpoint | Purpose |
+| --- | --- |
+| `/api/auth` | Register, login, logout, current session, profile, password actions |
+| `/api/movies` | Public catalog reads and admin catalog management |
+| `/api/categories` | Public categories and admin category management |
+| `/api/users` | Admin user management |
+| `/api/subscriptions` | Public plan listing and admin plan management |
+| `/api/payments` | Razorpay checkout, payment verification, history, admin records |
+| `/api/uploads` | Admin image upload endpoint |
+| `/api/settings` | Admin settings |
+| `/api/stats` | Admin dashboard statistics and monthly analytics |
+| `/api/health` | API health and Razorpay configuration status |
 
-### Optional frontend env
+## Authentication and payments
 
-- `API_PROXY_TARGET` — local Vite proxy target (defaults to
-  `http://localhost:5000`). `VITE_API_URL` can override the API base in
-  development; production always uses the same-origin `/api` proxy.
+### Sessions
+
+Authentication uses server-side sessions stored in MongoDB and an HTTP-only cookie. The browser does not receive JWTs, and admin access is checked by backend middleware against the session user. In production, set `NODE_ENV=production`, use HTTPS, and set `SESSION_SECRET`.
+
+### Razorpay checkout
+
+The checkout flow is:
+
+1. The signed-in user selects a plan and billing cycle.
+2. The API resolves the current plan price and creates a Razorpay order server-side.
+3. Razorpay Checkout collects payment details in the browser.
+4. The API verifies Razorpay's payment signature before recording success and activating the subscription.
+5. Failures and cancellations are recorded through the payment failure endpoint.
+
+Use Razorpay test keys and test payment methods during development. Prices and verification are controlled by the backend; do not put the Razorpay secret in `frontend/.env`.
 
 ## Deployment
 
-Deploy the backend and frontend as separate services:
+The repository has configuration for deploying the API to Render and the frontend to Vercel.
 
-1. **Render (backend):** Create a Blueprint from the repository using `render.yaml`.
-   Render uses `server/` as the service root, runs `npm install` to build and
-   `npm start` to start the API. Set `MONGODB_URI` and `CLIENT_URL` in the
-   Render service environment. `CLIENT_URL` must be the deployed Vercel site
-   origin (for example, `https://your-app.vercel.app`). Add
-   `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` if payments are enabled.
-2. **Vercel (frontend):** Import the same repository and set the project root
-   directory to `frontend`. `frontend/vercel.json` configures `npm run build`,
-   publishes `dist`, proxies `/api` and `/uploads` to Render, and supports
-   client-side routes. No `VITE_API_URL` is needed in Vercel; the same-origin
-   proxy keeps session cookies first-party.
+### Render API
 
-Redeploy both services after changing deployment configuration. Render's
-`CLIENT_URL` should be the final Vercel production origin for direct API access;
-the frontend uses the same-origin proxy for auth sessions.
+- `render.yaml` sets the service root to `server/`, installs dependencies, starts `npm start`, and uses `/api/health` as the health check.
+- Configure `MONGODB_URI`, `SESSION_SECRET`, `CLIENT_URL`, and `NODE_ENV=production` in the Render service environment.
+- Add `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` when enabling payments.
+- Run the seed command in an environment with the correct database and `ADMIN_*` variables when initializing the production catalog/admin.
+
+### Vercel frontend
+
+- Set the project root to `frontend/`.
+- `frontend/vercel.json` builds with Vite, publishes `dist`, proxies `/api` and `/uploads` to the configured Render host, and rewrites client-side routes to `index.html`.
+- Confirm the API destination in `frontend/vercel.json` matches the deployed Render service. Set Render's `CLIENT_URL` to the deployed Vercel origin.
+
+After changing deployment settings or environment variables, redeploy the affected service. Production requests use the same-origin `/api` proxy so the session cookie works with the frontend.
+
+## Troubleshooting
+
+- **Frontend cannot reach the API:** check that the backend is running on port `5000` and that `API_PROXY_TARGET` points to the correct origin.
+- **MongoDB connection fails:** check `MONGODB_URI`, network access rules, credentials, and the database name.
+- **Admin sign-in is unavailable:** set `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD`, then run `npm run seed` from `server/` against the intended database.
+- **Admin pages redirect away:** sign in using the seeded admin account; admin privileges are loaded from the server session.
+- **Checkout cannot create or verify an order:** check Razorpay test credentials in `server/.env` and inspect the API terminal logs.
+- **Uploaded images do not appear:** confirm the backend is running, the image URL uses `/uploads`, and the upload directory is writable by the server process.

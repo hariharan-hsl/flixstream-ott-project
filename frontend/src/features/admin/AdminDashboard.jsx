@@ -264,8 +264,8 @@ const AdminDashboard = () => {
               <YAxis yAxisId="cum" orientation="right" width={30} allowDecimals={false} stroke="rgba(255,255,255,0.3)" fontSize={11} tickLine={false}/>
               <Tooltip content={<CustomTooltip />} cursor={{ fill: "rgba(255,255,255,0.04)" }}/>
               <Legend wrapperStyle={{ color: "rgba(255,255,255,0.6)", fontSize: 12 }}/>
-              <Bar yAxisId="new" dataKey="newSubscribers" name="New Subscribers" fill="url(#barGrad)" radius={[6,6,0,0]} maxBarSize={44}/>
-              <Line yAxisId="cum" type="monotone" dataKey="cumulativeSubscribers" name="Cumulative Subscribers" stroke="#21d07a" strokeWidth={2.5} dot={{ r: 3.5, fill: "#21d07a", strokeWidth: 0 }} activeDot={{ r: 5 }}/>
+              <Bar yAxisId="new" dataKey="newSubscribers" name="New Subscribers" fill="url(#barGrad)" radius={[6,6,0,0]} maxBarSize={44} animationDuration={1000} animationEasing="ease-in-out"/>
+              <Line yAxisId="cum" type="monotone" dataKey="cumulativeSubscribers" name="Cumulative Subscribers" stroke="#21d07a" strokeWidth={2.5} dot={{ r: 3.5, fill: "#21d07a", strokeWidth: 0 }} activeDot={{ r: 5 }} animationDuration={1400} animationEasing="ease-in-out"/>
             </ComposedChart>
           </ResponsiveContainer>
         ) : (
