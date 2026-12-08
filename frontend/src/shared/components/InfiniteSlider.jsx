@@ -22,50 +22,63 @@ const InfiniteSlider = ({ title, movies, speed = 40, reverse = false }) => {
 
   useEffect(() => {
     const track = trackRef.current;
-    if (!track) return;
+    const viewport = track?.parentElement;
+    if (!track || !viewport || !movies.length) return;
 
-    const ITEM_W = 196;
-    const totalW = movies.length * ITEM_W;
     const dir    = reverse ? 1 : -1;
-
-    // start position in the middle copy so both directions have room
-    posRef.current = -totalW;
-    track.style.transform = `translateX(${posRef.current}px)`;
 
     const reducedMq = window.matchMedia("(prefers-reduced-motion: reduce)");
     const mobileMq  = window.matchMedia("(max-width: 768px)");
-    const shouldAnimate = () => !reducedMq.matches && !mobileMq.matches;
+    let loopWidth = 0;
+
+    const measureLoop = () => {
+      const first = track.children[0];
+      const nextCopy = track.children[movies.length];
+      if (first && nextCopy) {
+        loopWidth = nextCopy.getBoundingClientRect().left - first.getBoundingClientRect().left;
+      }
+    };
 
     const animate = () => {
       if (!pausedRef.current) {
-        posRef.current += dir * (speed / 60);
-        // Reset loop
-        if (posRef.current <= -(totalW * 2)) posRef.current = -totalW;
-        if (posRef.current >= 0)             posRef.current = -totalW;
-        track.style.transform = `translateX(${posRef.current}px)`;
+        if (mobileMq.matches) {
+          viewport.scrollLeft += dir * (speed / 60);
+          if (dir < 0 && viewport.scrollLeft <= 0) viewport.scrollLeft += loopWidth;
+          if (dir > 0 && viewport.scrollLeft >= loopWidth * 2) viewport.scrollLeft -= loopWidth;
+        } else {
+          posRef.current += dir * (speed / 60);
+          if (posRef.current <= -(loopWidth * 2)) posRef.current = -loopWidth;
+          if (posRef.current >= 0) posRef.current = -loopWidth;
+          track.style.transform = `translateX(${posRef.current}px)`;
+        }
       }
       animRef.current = requestAnimationFrame(animate);
     };
 
-    // On phones (and with reduced motion) the strip is a native swipeable
-    // overflow row — the JS transform would otherwise trap touch users.
-    const onChange = () => {
+    const configure = () => {
       cancelAnimationFrame(animRef.current);
-      if (shouldAnimate()) {
-        animRef.current = requestAnimationFrame(animate);
+      measureLoop();
+      if (!loopWidth) return;
+
+      if (mobileMq.matches) {
+        track.style.transform = "none";
+        viewport.scrollLeft = loopWidth;
       } else {
-        posRef.current = -totalW;
+        viewport.scrollLeft = 0;
+        posRef.current = -loopWidth;
         track.style.transform = `translateX(${posRef.current}px)`;
       }
+      if (!reducedMq.matches) animRef.current = requestAnimationFrame(animate);
     };
-    reducedMq.addEventListener("change", onChange);
-    mobileMq.addEventListener("change", onChange);
-    if (shouldAnimate()) animRef.current = requestAnimationFrame(animate);
+
+    configure();
+    reducedMq.addEventListener("change", configure);
+    mobileMq.addEventListener("change", configure);
 
     return () => {
       cancelAnimationFrame(animRef.current);
-      reducedMq.removeEventListener("change", onChange);
-      mobileMq.removeEventListener("change", onChange);
+      reducedMq.removeEventListener("change", configure);
+      mobileMq.removeEventListener("change", configure);
     };
   }, [movies, speed, reverse]);
 
@@ -87,6 +100,11 @@ const InfiniteSlider = ({ title, movies, speed = 40, reverse = false }) => {
         onMouseLeave={() => { pausedRef.current = false; setHovered(null); }}
         onTouchStart={() => { pausedRef.current = true; }}
         onTouchEnd={() => { pausedRef.current = false; }}
+        onTouchCancel={() => { pausedRef.current = false; }}
+        onFocusCapture={() => { pausedRef.current = true; }}
+        onBlurCapture={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) pausedRef.current = false;
+        }}
       >
         <div className="inf-slider__fade inf-slider__fade--l" />
 

@@ -184,37 +184,73 @@ const ALL = [...PROVIDERS, ...PROVIDERS, ...PROVIDERS];
 ══════════════════════════════════════════════════════ */
 const ProvidersSection = () => {
   const trackRef   = useRef(null);
+  const staticWrapRef = useRef(null);
+  const staticRowRef = useRef(null);
   const animRef    = useRef(null);
   const posRef     = useRef(0);
   const pausedRef  = useRef(false);
   const [hovered,  setHovered]  = useState(null);
   const [selected, setSelected] = useState(null);
 
-  const ITEM_W = 168; // card width (152) + gap (16)
-  const TOTAL  = PROVIDERS.length * ITEM_W;
-
   useEffect(() => {
     const track = trackRef.current;
-    if (!track) return;
-    posRef.current = -TOTAL; // start in middle copy
+    const mobileWrap = staticWrapRef.current;
+    const mobileRow = staticRowRef.current;
+    if (!track || !mobileWrap || !mobileRow) return;
 
-    // The CSS reduced-motion rule cannot stop a JS transform.
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      track.style.transform = `translateX(${posRef.current}px)`;
-      return;
-    }
+    const reducedMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const mobileMq = window.matchMedia("(max-width: 768px)");
+    let loopWidth = 0;
+
+    const measureLoop = (row) => {
+      const first = row.children[0];
+      const nextCopy = row.children[PROVIDERS.length];
+      if (first && nextCopy) {
+        return nextCopy.getBoundingClientRect().left - first.getBoundingClientRect().left;
+      }
+      return 0;
+    };
 
     const animate = () => {
       if (!pausedRef.current) {
-        posRef.current -= 0.6;
-        if (posRef.current <= -(TOTAL * 2)) posRef.current = -TOTAL;
-        if (posRef.current >= 0)            posRef.current = -TOTAL;
-        track.style.transform = `translateX(${posRef.current}px)`;
+        if (mobileMq.matches) {
+          mobileWrap.scrollLeft += 0.6;
+          if (mobileWrap.scrollLeft >= loopWidth * 2) mobileWrap.scrollLeft -= loopWidth;
+        } else {
+          posRef.current -= 0.6;
+          if (posRef.current <= -(loopWidth * 2)) posRef.current = -loopWidth;
+          if (posRef.current >= 0) posRef.current = -loopWidth;
+          track.style.transform = `translateX(${posRef.current}px)`;
+        }
       }
       animRef.current = requestAnimationFrame(animate);
     };
-    animRef.current = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(animRef.current);
+
+    const configure = () => {
+      cancelAnimationFrame(animRef.current);
+      loopWidth = measureLoop(mobileMq.matches ? mobileRow : track);
+      if (!loopWidth) return;
+
+      if (mobileMq.matches) {
+        track.style.transform = "none";
+        mobileWrap.scrollLeft = 0;
+      } else {
+        mobileWrap.scrollLeft = 0;
+        posRef.current = -loopWidth;
+        track.style.transform = `translateX(${posRef.current}px)`;
+      }
+      if (!reducedMq.matches) animRef.current = requestAnimationFrame(animate);
+    };
+
+    configure();
+    reducedMq.addEventListener("change", configure);
+    mobileMq.addEventListener("change", configure);
+
+    return () => {
+      cancelAnimationFrame(animRef.current);
+      reducedMq.removeEventListener("change", configure);
+      mobileMq.removeEventListener("change", configure);
+    };
   }, []);
 
   return (
@@ -250,6 +286,10 @@ const ProvidersSection = () => {
         className="providers__viewport"
         onMouseEnter={() => { pausedRef.current = true; }}
         onMouseLeave={() => { pausedRef.current = false; setHovered(null); }}
+        onFocusCapture={() => { pausedRef.current = true; }}
+        onBlurCapture={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) pausedRef.current = false;
+        }}
       >
         <div className="providers__fade providers__fade--l" />
         <div className="providers__track" ref={trackRef}>
@@ -268,11 +308,22 @@ const ProvidersSection = () => {
       </div>
 
       {/* ── Static scrollable row for smaller screens ── */}
-      <div className="providers__static-wrap">
-        <div className="providers__static-row">
-          {PROVIDERS.map(p => (
-            <ProviderCard key={p.id} provider={p}
+      <div
+        className="providers__static-wrap"
+        ref={staticWrapRef}
+        onTouchStart={() => { pausedRef.current = true; }}
+        onTouchEnd={() => { pausedRef.current = false; }}
+        onTouchCancel={() => { pausedRef.current = false; }}
+        onFocusCapture={() => { pausedRef.current = true; }}
+        onBlurCapture={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) pausedRef.current = false;
+        }}
+      >
+        <div className="providers__static-row" ref={staticRowRef}>
+          {ALL.map((p, i) => (
+            <ProviderCard key={`${p.id}-${i}`} provider={p}
               active={selected === p.id}
+              hidden={i >= PROVIDERS.length}
               onClick={() => setSelected(selected === p.id ? null : p.id)} />
           ))}
         </div>
@@ -282,10 +333,12 @@ const ProvidersSection = () => {
 };
 
 /* ── Individual provider card ── */
-const ProviderCard = ({ provider: p, active, onEnter, onLeave, onClick }) => (
+const ProviderCard = ({ provider: p, active, onEnter, onLeave, onClick, hidden = false }) => (
   <button
     className={`pcard ${active ? "pcard--active" : ""}`}
     style={{ "--p-bg": p.bg, "--p-accent": p.accentColor }}
+    aria-hidden={hidden || undefined}
+    tabIndex={hidden ? -1 : undefined}
     onMouseEnter={onEnter}
     onMouseLeave={onLeave}
     onClick={onClick}

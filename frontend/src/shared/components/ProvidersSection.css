@@ -76,11 +76,12 @@
   background: linear-gradient(to left, var(--bg-primary) 0%, transparent 100%);
 }
 
-/* ── Static scrollable row (mobile / narrow) ── */
+/* ── Scrollable row (mobile / narrow) ── */
 .providers__static-wrap {
   display: none;
   overflow-x: auto; scrollbar-width: none;
   padding: 0 20px 10px;
+  -webkit-overflow-scrolling: touch;
 }
 .providers__static-wrap::-webkit-scrollbar { display: none; }
 .providers__static-row {
@@ -164,8 +165,7 @@
     -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
             mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
   }
-  .providers__static-row { scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
-  .pcard { width: 128px; scroll-snap-align: start; }
+  .pcard { width: 128px; }
   .pcard__inner { width: 128px; height: 68px; }
   .pcard__name { font-size: 12px; }
 }

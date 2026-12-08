@@ -151,13 +151,11 @@
 .inf-card__year { font-size: 11px; color: var(--text-muted); }
 
 /* ── Mobile polish ───────────────────────────────────────────────
-   On phones the strip is a native horizontally swipeable row instead
-   of a JS-transformed marquee (see InfiniteSlider.jsx). */
+   On phones native scrollLeft animation keeps the strip swipeable. */
 @media (max-width: 768px) {
   .inf-slider__header { padding: 0 16px; }
   .inf-slider__viewport {
     overflow-x: auto; overflow-y: hidden;
-    scroll-snap-type: x proximity;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
   }
