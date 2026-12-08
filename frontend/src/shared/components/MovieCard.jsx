@@ -24,7 +24,7 @@ const MovieCard = ({ movie, rank, size = "normal" }) => {
 
   // Subtle 3-D tilt on hover
   const handleMouseMove = (e) => {
-    if (!cardRef.current) return;
+    if (!cardRef.current || window.matchMedia("(hover: none)").matches) return;
     const rect = cardRef.current.getBoundingClientRect();
     const x = ((e.clientX - rect.left) / rect.width  - 0.5) * 14;
     const y = ((e.clientY - rect.top)  / rect.height - 0.5) * -14;

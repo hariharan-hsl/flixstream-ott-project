@@ -237,7 +237,11 @@
 
 /* Touch devices have no hover state; keep the poster free of hover controls. */
 @media (hover: none) {
+  .mcard { will-change: auto; }
   .mcard__overlay { display: none; }
+  .mcard:hover .mcard__poster-wrap { box-shadow: 0 8px 24px rgba(0,0,0,0.55); }
+  .mcard:hover .mcard__poster { transform: none; }
+  .mcard:hover .mcard__title { color: #fff; }
 }
 @media (max-width: 768px) {
   .mcard__type { font-size: 10px; }
