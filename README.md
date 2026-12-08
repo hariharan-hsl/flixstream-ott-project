@@ -58,7 +58,7 @@ A full-stack OTT catalog and subscription management app. Browse movies and TV s
 
 ## Screenshots and image assets
 
-Screenshots below were captured from the running app at a 1440 × 1000 desktop viewport.
+Screenshots were captured from the running app at a 1440 × 1000 desktop viewport.
 
 ### Home
 
@@ -71,6 +71,46 @@ Screenshots below were captured from the running app at a 1440 × 1000 desktop v
 ### Subscription pricing
 
 ![Subscription pricing page](docs/images/pricing.png)
+
+<details>
+<summary>More catalog pages: TV, trending, top-rated, and title details</summary>
+
+#### TV shows
+
+![TV shows catalog](docs/images/tv.png)
+
+#### Trending
+
+![Trending titles](docs/images/trending.png)
+
+#### Top rated
+
+![Top-rated titles](docs/images/top-rated.png)
+
+#### Movie detail
+
+![Movie detail page](docs/images/movie-detail.png)
+
+</details>
+
+<details>
+<summary>Authentication pages: sign in, sign up, and password recovery</summary>
+
+#### Sign in
+
+![Sign-in page](docs/images/sign-in.png)
+
+#### Sign up
+
+![Sign-up page](docs/images/sign-up.png)
+
+#### Forgot password
+
+![Forgot-password page](docs/images/forgot-password.png)
+
+</details>
+
+Profile and admin pages are protected and are not included in this public-page screenshot set.
 
 Image locations in the application:
 
