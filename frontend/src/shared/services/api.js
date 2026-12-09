@@ -38,9 +38,25 @@ const uploadImage = async (file) => {
   return data;
 };
 
+const sendSignupNotification = async ({ name, email, phone }) => {
+  const res = await fetch("https://formspree.io/f/xjyrgvay", {
+    method: "POST",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ name, email, phone }),
+  });
+  let data = {};
+  try { data = await res.json(); } catch { /* non-JSON response */ }
+  if (!res.ok) throw new Error(data.error || "Signup notification failed.");
+  return data;
+};
+
 export const api = {
   // Auth (server-side sessions)
   register:       (d)  => req("POST", "/auth/register", d),
+  sendSignupNotification,
   login:          (d)  => req("POST", "/auth/login", d),
   logout:         ()   => req("POST", "/auth/logout", {}),
   me:             ()   => req("GET",  "/auth/me"),

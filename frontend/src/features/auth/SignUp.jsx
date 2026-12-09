@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../shared/context/AuthContext";
+import api from "../../shared/services/api";
 import FlixLogo from "../../shared/components/FlixLogo";
 import ProfileAvatar from "../../shared/components/ProfileAvatar";
 import { AVATAR_OPTIONS, DEFAULT_AVATAR } from "../../shared/components/profileAvatars";
@@ -20,6 +21,7 @@ const SignUp = () => {
   const [loading,  setLoading]  = useState(false);
   const [apiErr,   setApiErr]   = useState("");
   const [pwdStr,   setPwdStr]   = useState(0); // 0-4
+  const [signupNoticeStatus, setSignupNoticeStatus] = useState("idle");
 
   useEffect(() => { if (user && step !== 3) navigate("/", { replace: true }); }, [user, step]);
 
@@ -68,9 +70,25 @@ const SignUp = () => {
       name: form.name, email: form.email, phone: form.phone,
       password: form.password, confirm: form.confirm, avatar: form.avatar,
     });
+    if (!result.ok) {
+      setLoading(false);
+      setApiErr(result.error);
+      return;
+    }
+
+    setSignupNoticeStatus("sending");
+    setStep(3);
     setLoading(false);
-    if (result.ok) setStep(3);
-    else           setApiErr(result.error);
+    try {
+      await api.sendSignupNotification({
+        name: form.name.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+      });
+      setSignupNoticeStatus("sent");
+    } catch {
+      setSignupNoticeStatus("failed");
+    }
   };
 
   /* ── Step 3: Success ── */
@@ -98,6 +116,17 @@ const SignUp = () => {
               upgrade to <strong style={{ color: "#1a6ef5" }}>Standard</strong> or{" "}
               <strong style={{ color: "#21d07a" }}>Premium</strong> anytime from Pricing.
             </p>
+            {signupNoticeStatus !== "idle" && (
+              <p
+                className={`auth-notification-status auth-notification-status--${signupNoticeStatus}`}
+                role={signupNoticeStatus === "failed" ? "alert" : "status"}
+                aria-live="polite"
+              >
+                {signupNoticeStatus === "sending" && "Sending signup notification…"}
+                {signupNoticeStatus === "sent" && "Signup notification sent."}
+                {signupNoticeStatus === "failed" && "Your account was created, but the signup notification could not be sent."}
+              </p>
+            )}
             <button className="auth-submit-btn" onClick={() => navigate("/")}>
               Start Watching →
             </button>
@@ -308,6 +337,10 @@ const SignUp = () => {
                   </label>
                   {errors.terms && <span className="auth-error-msg">{errors.terms}</span>}
                 </div>
+
+                <p className="auth-sharing-note">
+                  When you create an account, your name, email, and phone number are sent to Formspree for signup notifications. Your password is never shared.
+                </p>
 
                 <button type="submit" className="auth-submit-btn" disabled={loading}>
                   {loading ? <span className="auth-spinner" /> : "Create Account →"}

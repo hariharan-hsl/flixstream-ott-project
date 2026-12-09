@@ -262,6 +262,12 @@
 .auth-checkbox-label {
   font-size: 13px; color: var(--text-secondary); line-height: 1.5;
 }
+.auth-sharing-note {
+  margin: -6px 0 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
 .auth-link {
   color: var(--accent); font-weight: 600; transition: opacity 0.2s;
 }
@@ -409,6 +415,14 @@
   line-height: 1.65; margin-bottom: 28px;
 }
 .auth-success-sub strong { color: #fff; }
+.auth-notification-status {
+  margin: -12px 0 20px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.auth-notification-status--sending { color: var(--text-secondary); }
+.auth-notification-status--sent { color: #21d07a; }
+.auth-notification-status--failed { color: #ff7070; }
 
 /* ── Responsive ── */
 @media (max-width: 600px) {
