@@ -5,6 +5,7 @@ import { movies as staticMovies } from "../../shared/data/movies";
 import { useCatalog, normalizeMovie } from "../../shared/services/useCatalog";
 import { useAuth } from "../../shared/context/AuthContext";
 import api from "../../shared/services/api";
+import FlixLogo from "../../shared/components/FlixLogo";
 import MovieCard from "../../shared/components/MovieCard";
 import MediaModal, { getTrailerSource } from "./MediaModal";
 import "./MovieDetail.css";
@@ -95,19 +96,31 @@ const MovieDetail = () => {
   const navigate    = useNavigate();
   const { user }    = useAuth();
   const catalog     = useCatalog(staticMovies);
-  const [dbMovie, setDbMovie] = useState(null);
-  const movie       = dbMovie || catalog.find(m => String(m.id) === String(id));
+  const [dbLookup, setDbLookup] = useState(null);
+  const isRemoteId = id && String(id).length >= 12 && !/^\d+$/.test(String(id));
+  const currentLookup = dbLookup?.id === id ? dbLookup : null;
+  const movie = currentLookup?.movie
+    || catalog.find(m => String(m.id) === String(id));
 
   // Titles added in the Admin Dashboard have MongoDB ids — fetch directly.
   useEffect(() => {
     let alive = true;
-    if (id && String(id).length >= 12 && !/^\d+$/.test(String(id))) {
-      api.getMovie(id)
-        .then(data => { if (alive && data.movie) setDbMovie(normalizeMovie(data.movie)); })
-        .catch(() => {});
-    }
+    if (!isRemoteId) return () => { alive = false; };
+    api.getMovie(id)
+      .then(data => {
+        if (!alive) return;
+        setDbLookup({
+          id,
+          movie: data.movie ? normalizeMovie(data.movie) : null,
+        });
+      })
+      .catch(error => {
+        if (!alive) return;
+        setDbLookup({ id, movie: null });
+        toast.error(error.message || "Could not load this title.");
+      });
     return () => { alive = false; };
-  }, [id]);
+  }, [id, isRemoteId]);
 
   const [inWatchlist, setInWatchlist] = useState(false);
   const [inFav,       setInFav]       = useState(false);
@@ -145,13 +158,28 @@ const MovieDetail = () => {
 
   const ratingCount = useCountUp(movie?.rating ?? 0, 1400, statsOn);
 
+  const isLoadingRemoteMovie = Boolean(isRemoteId && !currentLookup);
+
+  if (isLoadingRemoteMovie) {
+    return (
+      <div className="detail-loader" role="status" aria-live="polite">
+        <div className="detail-loader__brand">
+          <span className="detail-loader__orbit" aria-hidden="true" />
+          <FlixLogo size="lg" variant="icon" className="detail-loader__logo" />
+        </div>
+        <span className="sr-only">Loading title</span>
+        <span className="detail-loader__progress" aria-hidden="true" />
+      </div>
+    );
+  }
+
   if (!movie) {
     return (
-      <div className="detail-404">
-        <div className="detail-404__icon">🎬</div>
-        <h2>Title Not Found</h2>
-        <p>The movie or show you're looking for doesn't exist.</p>
-        <Link to="/" className="detail-404-btn">← Back to Home</Link>
+      <div className="detail-unavailable">
+        <FlixLogo size="lg" />
+        <h2>This title is unavailable</h2>
+        <p>Try browsing the catalog to find something to watch.</p>
+        <Link to="/" className="detail-unavailable__link">Browse titles</Link>
       </div>
     );
   }

@@ -5,24 +5,65 @@
 
 .detail { min-height: 100vh; }
 
-/* ── 404 ── */
-.detail-404 {
-  min-height: 100vh;
+/* ── Remote title loading / unavailable states ── */
+.detail-loader,
+.detail-unavailable {
+  min-height: 70vh;
   display: flex; flex-direction: column;
   align-items: center; justify-content: center;
-  gap: 16px; text-align: center; padding: 40px;
+  gap: 18px; text-align: center; padding: 40px;
 }
-.detail-404__icon { font-size: 72px; animation: bounce 1s ease infinite alternate; }
-@keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-10px); } }
-.detail-404 h2   { font-size: 28px; font-weight: 900; color: #fff; }
-.detail-404 p    { color: var(--text-secondary); font-size: 15px; }
-.detail-404-btn  {
-  margin-top: 8px; padding: 13px 32px;
+.detail-loader__brand {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 110px;
+  height: 110px;
+  animation: detail-loader-pulse 1.8s ease-in-out infinite;
+}
+.detail-loader__logo { position: relative; z-index: 1; }
+.detail-loader__orbit {
+  position: absolute;
+  inset: 0;
+  border: 2px solid rgba(229, 9, 20, 0.18);
+  border-top-color: #e50914;
+  border-radius: 50%;
+  animation: detail-loader-spin 1.2s linear infinite;
+}
+.detail-loader__progress {
+  width: 150px;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(255,255,255,0.1);
+}
+.detail-loader__progress::after {
+  display: block;
+  width: 40%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent, #e50914, #ff5b64, transparent);
+  content: "";
+  animation: detail-loader-progress 1.4s ease-in-out infinite;
+}
+@keyframes detail-loader-spin { to { transform: rotate(360deg); } }
+@keyframes detail-loader-pulse {
+  0%, 100% { transform: scale(0.94); filter: drop-shadow(0 0 8px rgba(229,9,20,0.2)); }
+  50% { transform: scale(1.04); filter: drop-shadow(0 0 24px rgba(229,9,20,0.55)); }
+}
+@keyframes detail-loader-progress {
+  from { transform: translateX(-120%); }
+  to { transform: translateX(260%); }
+}
+.detail-unavailable h2 { font-size: 28px; font-weight: 900; color: #fff; }
+.detail-unavailable p { color: var(--text-secondary); font-size: 15px; }
+.detail-unavailable__link {
+  margin-top: 4px; padding: 13px 32px;
   background: var(--accent); color: #fff;
   border-radius: 10px; font-size: 14px; font-weight: 700;
   transition: all 0.2s;
 }
-.detail-404-btn:hover { background: var(--accent-hover); transform: translateY(-2px); }
+.detail-unavailable__link:hover { background: var(--accent-hover); transform: translateY(-2px); }
 
 /* ════════════════════════════════════════════
    BACKDROP
