@@ -717,3 +717,49 @@
   }
   .cast-card__role-tag { white-space: normal; overflow: visible; text-overflow: clip; }
 }
+
+/* -- Rights / attribution strip for externally discovered titles -- */
+.detail__rights {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 16px 0 4px;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+}
+.detail__rights-badge {
+  flex-shrink: 0;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: #f5a623;
+  border: 1px solid rgba(245, 166, 35, 0.35);
+  background: rgba(245, 166, 35, 0.1);
+  padding: 3px 7px;
+  border-radius: 5px;
+  margin-top: 1px;
+}
+.detail__rights-body { min-width: 0; }
+.detail__rights-line {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.72);
+  line-height: 1.5;
+}
+.detail__rights-note {
+  margin-top: 4px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.42);
+  word-break: break-word;
+}
+.detail__rights-link {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #ff5b64;
+}
+.detail__rights-link:hover { text-decoration: underline; }

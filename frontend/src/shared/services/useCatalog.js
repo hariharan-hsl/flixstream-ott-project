@@ -17,6 +17,9 @@ export const normalizeMovie = (m) => {
     genre: Array.isArray(m.genre) && m.genre.length ? m.genre : (m.category ? [m.category] : []),
     rating: Number(m.rating || 0),
     year: Number(m.year || 0),
+    playbackAvailable: Boolean(m.playbackAvailable),
+    videoFormat: m.videoFormat || "none",
+    isExternal: Boolean(m.isExternal),
     cast: (m.cast || []).map((c) =>
       typeof c === "string" ? { name: c, role: "", photo: "" } : c
     ),

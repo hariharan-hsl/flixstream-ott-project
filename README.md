@@ -236,6 +236,13 @@ On Windows, `start-all.bat` is also provided as a convenience launcher. Starting
 | `ADMIN_NAME` | For seeding | Name for the admin created by `npm run seed`. |
 | `ADMIN_EMAIL` | For seeding | Email for the seeded admin account. |
 | `ADMIN_PASSWORD` | For seeding | Password for the seeded admin account. Choose a strong password. |
+| `PLAYBACK_SIGNING_SECRET` | Recommended | Signs short-lived playback URLs; falls back to `SESSION_SECRET`. |
+| `STREAM_ALLOWED_HOSTS` | No | Extra comma-separated upstream video hosts the signed stream proxy may fetch. |
+| `TMDB_API_KEY` / `TMDB_ACCESS_TOKEN` | No | TMDB metadata credentials. Ignored unless commercial authorization is recorded. |
+| `TMDB_COMMERCIAL_AUTHORIZED` | No | Must be exactly `true` to enable TMDB discovery after obtaining commercial terms. |
+| `VIDEO_HOSTING_PROVIDER` | No | `cloudinary` or `mux`; auto-detected from the credentials below when unset. |
+| `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | For Cloudinary hosting | Authorized commercial video hosting account. |
+| `MUX_TOKEN_ID` / `MUX_TOKEN_SECRET` | For Mux hosting | Mux API credentials (HLS + MP4 renditions). |
 
 ### Frontend (`frontend/.env`)
 
@@ -285,6 +292,7 @@ The frontend package does not define a test script. The server package currently
 | `/admin/users` | Admin | Manage user accounts |
 | `/admin/subscriptions` | Admin | Manage subscription plans |
 | `/admin/payments` | Admin | Review payment records |
+| `/admin/discovery` | Admin | External discovery, licence verification, video availability and publication gate |
 | `/admin/settings` | Admin | Manage application settings |
 
 ## API overview
@@ -294,15 +302,43 @@ All API routes are under `/api`. The frontend sends session cookies with request
 | Prefix or endpoint | Purpose |
 | --- | --- |
 | `/api/auth` | Register, login, logout, current session, profile, password actions |
-| `/api/movies` | Public catalog reads and admin catalog management |
+| `/api/movies` | Public catalog reads and admin catalog management; `/:id/playback` returns a signed URL for subscribers |
+| `/api/discovery` | Admin-only external discovery, rights verification, video tests and publication gate |
+| `/api/discovery/trailers/status` | Admin: TMDB configuration and trailer coverage for the existing catalogue |
+| `/api/discovery/trailers/backfill` | Admin: start/poll the background TMDB trailer backfill |
+| `/api/stream` | Signed MP4/HLS playback proxy (short-lived token, subscription enforced before the token is issued) |
 | `/api/categories` | Public categories and admin category management |
 | `/api/users` | Admin user management |
 | `/api/subscriptions` | Public plan listing and admin plan management |
 | `/api/payments` | Razorpay checkout, payment verification, history, admin records |
-| `/api/uploads` | Admin image upload endpoint |
+| `/api/uploads` | Admin image upload plus authorized cloud video hosting (file or remote URL) |
 | `/api/settings` | Admin settings |
 | `/api/stats` | Admin dashboard statistics and monthly analytics |
 | `/api/health` | API health and Razorpay configuration status |
+
+## Hybrid catalogue and paid playback
+
+The catalogue keeps every existing title and also supports externally discovered titles. A public metadata record or video URL is **not** a streaming licence, so external titles follow a strict gate:
+
+1. **Discover** with Wikimedia Commons (declared free licences), Internet Archive (investigated item-by-item) or TMDB (metadata only, disabled until `TMDB_COMMERCIAL_AUTHORIZED=true`).
+2. **Import** re-fetches the item server-side and stores it as `pending_review`. Duplicate titles are blocked by provider + external id and by title + year.
+3. **Verify the licence** in Admin → Discovery & Rights. Commercial rights must be confirmed with a rights-evidence URL or notes; attribution and share-alike requirements are stored on the record.
+4. **Attach an authorized video source** (MP4/WebM or HLS). Use your own Cloudinary/Mux account for commercial delivery; raw third-party URLs can be attached but are not assumed licensed.
+5. **Test playback** — the API performs a real upstream request and records pass/fail.
+6. **Publish** only when all five checks pass: metadata source recorded, video source verified, commercial rights confirmed, licence requirements satisfied, and playback tested.
+
+### Trailers for existing titles
+
+Trailers are promotional and separate from full-movie streaming rights. When `TMDB_ACCESS_TOKEN` (preferred) or `TMDB_API_KEY` is set, the existing catalogue can be enriched with official YouTube trailers:
+
+- Admin → Discovery & Rights → **Trailer enrichment** → *Fetch missing trailers* (runs in the background with live progress), or
+- `cd server && npm run trailers`, with optional `-- --dry-run`, `-- --all` (refetch everything) and `-- --write-seed`.
+
+The backfill only touches titles whose `trailerUrl` is empty or not a playable link unless `--all` is passed. `--write-seed` refreshes `server/src/seed/trailers.json`, so a fresh database seed keeps the fetched trailers. Trailers play through YouTube's privacy-enhanced embed and do **not** unlock full-movie playback — that still requires a licensed video source and the publication gate above.
+
+External titles stay hidden from the public API until published. Public responses never expose raw video URLs. Signed in users with an active subscription call `GET /api/movies/:id/playback`, which returns a short-lived HMAC-signed `/api/stream/...` URL. The stream proxy supports MP4/WebM range requests and rewrites HLS manifests so segments also require the signed token.
+
+See [`docs/hybrid-catalog-compliance.md`](docs/hybrid-catalog-compliance.md) for the full checklist and operational notes.
 
 ## Authentication and payments
 

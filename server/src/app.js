@@ -59,6 +59,8 @@ app.use(loadSessionUser);
 // ── Routes ──────────────────────────────────────────────────
 app.use("/api/auth",          require("./routes/auth"));
 app.use("/api/movies",        require("./routes/movies"));
+app.use("/api/discovery",     require("./routes/discovery"));
+app.use("/api/stream",        require("./routes/stream"));
 app.use("/api/users",         require("./routes/users"));
 app.use("/api/subscriptions", require("./routes/subscriptions"));
 app.use("/api/payments",      require("./routes/payments"));

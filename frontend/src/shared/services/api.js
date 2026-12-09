@@ -55,6 +55,50 @@ export const api = {
   updateMovie:  (id, d)  => req("PUT",    `/movies/${id}`, d),
   deleteMovie:  (id)     => req("DELETE", `/movies/${id}`),
 
+  // Playback (active subscription required; server returns a signed URL)
+  getPlayback:  (id)     => req("GET",    `/movies/${id}/playback`),
+
+  // External discovery (admin)
+  getDiscoveryProviders: ()       => req("GET",  "/discovery/providers"),
+  getDiscoverySummary:   ()       => req("GET",  "/discovery/summary"),
+  discoverExternal:      (q = "") => req("GET",  `/discovery/discover${q}`),
+  investigateExternal:   (d)      => req("POST", "/discovery/investigate", d),
+  importExternal:        (d)      => req("POST", "/discovery/import", d),
+  verifyMovieLicense:    (id, d)  => req("PUT",  `/discovery/movies/${id}/license`, d),
+  setMovieVideo:         (id, d)  => req("PUT",  `/discovery/movies/${id}/video`, d),
+  testMovieVideo:        (id)     => req("POST", `/discovery/movies/${id}/test-video`, {}),
+  publishMovie:          (id)     => req("POST", `/discovery/movies/${id}/publish`, {}),
+  unpublishMovie:        (id)     => req("POST", `/discovery/movies/${id}/unpublish`, {}),
+  rejectMovie:           (id, d)  => req("POST", `/discovery/movies/${id}/reject`, d || {}),
+  markMovieUnavailable:  (id)     => req("POST", `/discovery/movies/${id}/mark-unavailable`, {}),
+  fetchMovieTrailer:     (id)     => req("POST", `/discovery/movies/${id}/trailer`, {}),
+
+  // TMDB trailer enrichment (admin)
+  getTrailerStatus:      ()       => req("GET",  "/discovery/trailers/status"),
+  startTrailerBackfill:  (d)      => req("POST", "/discovery/trailers/backfill", d || {}),
+  getTrailerBackfill:    ()       => req("GET",  "/discovery/trailers/backfill"),
+
+  // Authorized cloud video hosting (admin)
+  getVideoHostingStatus: () => req("GET", "/uploads/video/status"),
+  hostVideoFromUrl:      (d) => req("POST", "/uploads/video/remote", d),
+  uploadVideo: async (file, fields = {}) => {
+    const form = new FormData();
+    form.append("video", file);
+    Object.entries(fields).forEach(([key, value]) => {
+      if (value !== undefined && value !== null) form.append(key, value);
+    });
+    const res = await fetch(`${BASE}/uploads/video`, {
+      method: "POST",
+      credentials: "include",
+      body: form,
+    });
+    let data = {};
+    try { data = await res.json(); } catch { /* ignore */ }
+    if (!res.ok) throw new Error(data.error || "Video upload failed.");
+    return data;
+  },
+
+
   // Image upload (admin)
   uploadImage,
 

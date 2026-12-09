@@ -24,6 +24,7 @@ import AdminSubscriptions from "@features/admin/AdminSubscriptions";
 import AdminPayments      from "@features/admin/AdminPayments";
 import AdminCategories    from "@features/admin/AdminCategories";
 import AdminSettings      from "@features/admin/AdminSettings";
+import AdminDiscovery     from "@features/admin/AdminDiscovery";
 
 import "./App.css";
 
@@ -85,6 +86,7 @@ const AppInner = () => {
           <Route path="/admin/users"             element={<ProtectedRoute adminOnly><AdminUsers /></ProtectedRoute>} />
           <Route path="/admin/subscriptions"     element={<ProtectedRoute adminOnly><AdminSubscriptions /></ProtectedRoute>} />
           <Route path="/admin/payments"          element={<ProtectedRoute adminOnly><AdminPayments /></ProtectedRoute>} />
+          <Route path="/admin/discovery"         element={<ProtectedRoute adminOnly><AdminDiscovery /></ProtectedRoute>} />
           <Route path="/admin/categories"        element={<ProtectedRoute adminOnly><AdminCategories /></ProtectedRoute>} />
           <Route path="/admin/settings"          element={<ProtectedRoute adminOnly><AdminSettings /></ProtectedRoute>} />
         </Routes>

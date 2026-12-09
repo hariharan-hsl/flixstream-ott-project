@@ -71,7 +71,7 @@ const AdminSettings = () => {
 
   const backupData = async () => {
     try {
-      const [movies, users, payments] = await Promise.all([api.getMovies(), api.getUsers(), api.getPayments()]);
+      const [movies, users, payments] = await Promise.all([api.getMovies("?includeUnpublished=true&limit=1000"), api.getUsers(), api.getPayments()]);
       downloadFile(`flixstream-backup-${new Date().toISOString().slice(0, 10)}.json`,
         JSON.stringify({ exportedAt: new Date().toISOString(), movies: movies.movies, users: users.users, payments: payments.payments }, null, 2),
         "application/json");

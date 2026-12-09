@@ -149,6 +149,21 @@ async function seedMovies() {
   const dataPath = path.join(__dirname, "..", "..", "..", "src", "shared", "data", "movies.js");
   const mod = await import(pathToFileURL(dataPath).href);
   const list = mod.movies || [];
+
+  // Optional trailer map produced by `npm run trailers -- --write-seed`.
+  // Keeps a fresh database seeded with the trailers already fetched from TMDB.
+  const trailerMap = new Map();
+  try {
+    const raw = fs.readFileSync(path.join(__dirname, "trailers.json"), "utf8");
+    for (const entry of JSON.parse(raw)) {
+      if (entry && entry.title && entry.trailerUrl) {
+        trailerMap.set(String(entry.title).trim().toLowerCase(), entry.trailerUrl);
+      }
+    }
+  } catch {
+    /* no trailer map yet */
+  }
+
   let count = 0;
   for (const m of list) {
     const doc = {
@@ -156,7 +171,6 @@ async function seedMovies() {
       description: m.description || "",
       poster: m.poster || "",
       backdrop: m.backdrop || "",
-      trailerUrl: m.trailerUrl || "",
       category: (m.genre && m.genre[0]) || m.category || "Action",
       genre: m.genre || [],
       year: m.year || 2024,
@@ -171,10 +185,20 @@ async function seedMovies() {
         typeof c === "string" ? { name: c, role: "", photo: "" } : { name: c.name, role: c.role || "", photo: c.photo || "" }
       ),
     };
-    await Movie.findOneAndUpdate({ title: doc.title }, { $set: doc }, { upsert: true });
+
+    // Never clear a trailer already enriched in the database: only set it
+    // when the static data or the TMDB trailer map provides one.
+    const seedTrailer =
+      m.trailerUrl ||
+      trailerMap.get(String(m.title || "").trim().toLowerCase()) ||
+      "";
+    const update = { $set: doc };
+    if (seedTrailer) update.$set.trailerUrl = seedTrailer;
+
+    await Movie.findOneAndUpdate({ title: doc.title }, update, { upsert: true });
     count++;
   }
-  console.log(`Movies: ${count} upserted`);
+  console.log(`Movies: ${count} upserted (${trailerMap.size} seed trailers available)`);
 }
 
 async function main() {

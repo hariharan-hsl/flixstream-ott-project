@@ -9,6 +9,7 @@ const NAV_ITEMS = [
   { path: "/admin",                   icon: "📊", label: "Dashboard" },
   { path: "/admin/movies",            icon: "🎬", label: "Movie Management" },
   { path: "/admin/movies/add",        icon: "➕", label: "Add New Movie" },
+  { path: "/admin/discovery",         icon: "🌐", label: "Discovery & Rights" },
   { path: "/admin/categories",        icon: "🏷️",  label: "Categories" },
   { path: "/admin/users",             icon: "👥", label: "User Management" },
   { path: "/admin/subscriptions",     icon: "💎", label: "Subscriptions" },

@@ -214,7 +214,7 @@ const AdminMovies = () => {
   useEffect(() => {
     (async () => {
       try {
-        const r = await api.getMovies();
+        const r = await api.getMovies("?includeUnpublished=true&limit=1000");
         setMovies(r.movies || []);
       } catch (err) {
         toast(err.message || "Could not load movies from the server.", "error");

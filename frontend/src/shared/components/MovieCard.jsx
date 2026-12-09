@@ -98,7 +98,7 @@ const MovieCard = ({ movie, rank, size = "normal" }) => {
         <div className="mcard__overlay">
           <div className="mcard__overlay-top">
             <div className="mcard__hover-genres">
-              {movie.genre.slice(0, 2).map(g => <span key={g}>{g}</span>)}
+              {(movie.genre || []).slice(0, 2).map(g => <span key={g}>{g}</span>)}
             </div>
           </div>
 

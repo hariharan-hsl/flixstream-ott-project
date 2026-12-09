@@ -3,8 +3,10 @@ import { useParams, Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { movies as staticMovies } from "../../shared/data/movies";
 import { useCatalog, normalizeMovie } from "../../shared/services/useCatalog";
+import { useAuth } from "../../shared/context/AuthContext";
 import api from "../../shared/services/api";
 import MovieCard from "../../shared/components/MovieCard";
+import MediaModal, { getTrailerSource } from "./MediaModal";
 import "./MovieDetail.css";
 
 /* ── Animated counter hook ── */
@@ -91,6 +93,7 @@ const CastCard = ({ member, index }) => {
 const MovieDetail = () => {
   const { id }      = useParams();
   const navigate    = useNavigate();
+  const { user }    = useAuth();
   const catalog     = useCatalog(staticMovies);
   const [dbMovie, setDbMovie] = useState(null);
   const movie       = dbMovie || catalog.find(m => String(m.id) === String(id));
@@ -112,6 +115,9 @@ const MovieDetail = () => {
   const [activeTab,   setActiveTab]   = useState("overview");
   const [heroVisible, setHeroVisible] = useState(false);
   const [statsOn,     setStatsOn]     = useState(false);
+  const [player,      setPlayer]      = useState(null);
+  const [trailerOpen, setTrailerOpen] = useState(false);
+  const [playBusy,    setPlayBusy]    = useState(false);
   const heroRef  = useRef(null);
   const statsRef = useRef(null);
 
@@ -163,6 +169,51 @@ const MovieDetail = () => {
     { id: "cast",     label: `Cast (${movie.cast?.length ?? 0})`, icon: "🎭" },
     { id: "details",  label: "Details",    icon: "📋" },
   ];
+
+  const providerLabel =
+    movie.source?.provider === "wikimedia" ? "Wikimedia Commons"
+    : movie.source?.provider === "internet-archive" ? "Internet Archive"
+    : movie.source?.provider === "tmdb" ? "TMDB"
+    : "";
+
+  const openTrailer = () => {
+    if (!getTrailerSource(movie.trailerUrl)) {
+      toast("No trailer is available for this title yet.", { icon: "🎞️" });
+      return;
+    }
+    setTrailerOpen(true);
+  };
+
+  const startPlayback = async () => {
+    if (!user) {
+      toast("Sign in to start streaming.", { icon: "🔐" });
+      navigate("/signin", { state: { from: `/movie/${movie.id}` } });
+      return;
+    }
+    if (!movie.playbackAvailable) {
+      if (getTrailerSource(movie.trailerUrl)) {
+        toast("Full movie is not available yet — playing the trailer.", { icon: "🎞️" });
+        setTrailerOpen(true);
+      } else {
+        toast("Streaming playback is not available for this title yet.", { icon: "🎬" });
+      }
+      return;
+    }
+    setPlayBusy(true);
+    try {
+      const res = await api.getPlayback(movie.id);
+      setPlayer({ url: res.url, type: res.type, title: movie.title });
+    } catch (err) {
+      if (err.status === 402) {
+        toast.error("An active subscription is required to stream this title.");
+        navigate("/pricing");
+      } else {
+        toast.error(err.message || "Could not start playback.");
+      }
+    } finally {
+      setPlayBusy(false);
+    }
+  };
 
   return (
     <div className="detail">
@@ -364,19 +415,13 @@ const MovieDetail = () => {
 
           {/* Play Actions */}
           <div className="detail__play-row">
-            <button className="detail__play-btn" onClick={() => {
-              if (movie.trailerUrl) window.open(movie.trailerUrl, "_blank", "noopener,noreferrer");
-              else toast("Streaming playback for this title is not available yet — check the trailer below.", { icon: "🎬" });
-            }}>
+            <button className="detail__play-btn" onClick={startPlayback} disabled={playBusy}>
               <svg viewBox="0 0 24 24" fill="currentColor">
                 <path d="M8 5v14l11-7z"/>
               </svg>
-              Watch Now
+              {playBusy ? "Starting…" : "Watch Now"}
             </button>
-            <button className="detail__trailer-btn" onClick={() => {
-              if (movie.trailerUrl) window.open(movie.trailerUrl, "_blank", "noopener,noreferrer");
-              else toast("No trailer available for this title yet.", { icon: "🎞️" });
-            }}>
+            <button className="detail__trailer-btn" onClick={openTrailer}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <polygon points="23 7 16 12 23 17 23 7"/>
                 <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
@@ -384,6 +429,29 @@ const MovieDetail = () => {
               Trailer
             </button>
           </div>
+
+          {/* Rights / attribution (external titles only) */}
+          {movie.isExternal && (
+            <div className="detail__rights">
+              <span className="detail__rights-badge">RIGHTS</span>
+              <div className="detail__rights-body">
+                <p className="detail__rights-line">
+                  {providerLabel ? `Source: ${providerLabel}` : "External source"}
+                  {movie.license?.name ? ` · License: ${movie.license.name}` : ""}
+                  {movie.license?.requiresAttribution ? " · Attribution required" : ""}
+                  {movie.license?.shareAlike ? " · Share-alike" : ""}
+                </p>
+                {movie.source?.attribution && (
+                  <p className="detail__rights-note">{movie.source.attribution}</p>
+                )}
+                {movie.source?.sourceUrl && (
+                  <a className="detail__rights-link" href={movie.source.sourceUrl} target="_blank" rel="noopener noreferrer">
+                    View original source ↗
+                  </a>
+                )}
+              </div>
+            </div>
+          )}
 
           {/* Tabs */}
           <div className="detail__tabs" role="tablist">
@@ -435,6 +503,13 @@ const MovieDetail = () => {
                     { icon: "🌐", key: "Language",  value: movie.language || "English" },
                     { icon: "📺", key: "Platform",  value: movie.platform || "N/A" },
                     { icon: "⭐", key: "Rating",    value: movie.rating > 0 ? `${movie.rating.toFixed(1)} / 10` : "Not Rated", isRating: true },
+                    ...(movie.isExternal
+                      ? [
+                          { icon: "🗂️", key: "Metadata source", value: providerLabel || movie.source?.provider || "External" },
+                          { icon: "⚖️", key: "License", value: movie.license?.name || "Unverified" },
+                          { icon: "🔐", key: "Streaming rights", value: movie.license?.commercialUseAllowed ? "Commercial use verified" : "Pending verification" },
+                        ]
+                      : []),
                   ].map(({ icon, key, value, isRating }) => (
                     <div key={key} className="detail__table-row">
                       <span className="detail__table-key">
@@ -471,6 +546,22 @@ const MovieDetail = () => {
           </div>
         </section>
       )}
+
+      {/* ── On-demand players (source attached only when opened) ── */}
+      <MediaModal
+        open={trailerOpen}
+        title={`${movie.title} — Trailer`}
+        url={movie.trailerUrl}
+        type="auto"
+        onClose={() => setTrailerOpen(false)}
+      />
+      <MediaModal
+        open={Boolean(player)}
+        title={`${movie.title} — Streaming`}
+        url={player?.url}
+        type={player?.type || "auto"}
+        onClose={() => setPlayer(null)}
+      />
     </div>
   );
 };

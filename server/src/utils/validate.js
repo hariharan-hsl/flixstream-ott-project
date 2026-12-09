@@ -39,6 +39,31 @@ function sanitizeMovie(body, { partial = false } = {}) {
       return { error: `${field} must be a valid http(s) URL.` };
     }
   }
+
+  // Optional playback source (MP4/WebM and/or HLS). Admins can attach a
+  // verified source to a manually managed title. Raw URLs are never sent to
+  // the public API — playback always goes through the signed proxy.
+  if (body.playbackUrl !== undefined || body.hlsUrl !== undefined) {
+    const playbackUrl = String(body.playbackUrl || "").trim();
+    const hlsUrl = String(body.hlsUrl || "").trim();
+    if (playbackUrl && !isValidUrl(playbackUrl)) {
+      return { error: "playbackUrl must be a valid http(s) URL." };
+    }
+    if (hlsUrl && !isValidUrl(hlsUrl)) {
+      return { error: "hlsUrl must be a valid http(s) URL." };
+    }
+    data.video = {
+      playbackUrl,
+      hlsUrl,
+      format: hlsUrl ? "hls" : playbackUrl ? "mp4" : "none",
+      hostingProvider: String(body.videoHostingProvider || "external").slice(0, 60),
+      hostedByUs: false,
+      available: Boolean(playbackUrl || hlsUrl),
+      testStatus: "untested",
+      testMessage: "",
+    };
+  }
+
   if (data.rating !== undefined && data.rating !== "" && data.rating !== null) {
     const rating = Number(data.rating);
     if (!Number.isFinite(rating) || rating < 0 || rating > 10) {
